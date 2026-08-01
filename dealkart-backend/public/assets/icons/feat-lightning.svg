@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bolt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <filter id="bolt-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#f59e0b" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <g filter="url(#bolt-shadow)">
+    <!-- Lightning Bolt -->
+    <path d="M38 6 L14 34 H30 L22 58 L50 26 H34 L38 6 Z" fill="url(#bolt-grad)" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Inner Bevel Highlight -->
+    <path d="M36 9 L18 34 H30 L23 54 L46 27 H33 L36 9 Z" fill="#ffffff" opacity="0.3"/>
+  </g>
+</svg>

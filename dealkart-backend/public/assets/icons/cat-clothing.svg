@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="cloth-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <filter id="cloth-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#cloth-shadow)">
+    <!-- Hanger Hook -->
+    <path d="M32 14 C32 10 36 10 36 7 C36 4 32 4 30 7" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+    <!-- Hanger Frame -->
+    <path d="M14 24 L32 15 L50 24 L46 27 L32 20 L18 27 Z" fill="#d97706"/>
+    <!-- Dress / Jacket Body -->
+    <path d="M18 24 L10 36 L18 38 L22 30 L22 56 C22 58 24 59 26 59 L38 59 C40 59 42 58 42 56 L42 30 L46 38 L54 36 L46 24 L36 20 L28 20 Z" fill="url(#cloth-grad)"/>
+    <!-- Collar Detail -->
+    <path d="M26 20 L32 28 L38 20" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    <!-- Zipper line -->
+    <line x1="32" y1="28" x2="32" y2="58" stroke="#fbcfe8" stroke-width="1.5" stroke-dasharray="2 2"/>
+    <!-- Highlights -->
+    <path d="M22 32 C22 42 24 52 24 56" stroke="#ffffff" stroke-width="2" opacity="0.3" stroke-linecap="round"/>
+  </g>
+</svg>

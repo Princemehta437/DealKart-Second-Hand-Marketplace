@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="elec-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="elec-screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <filter id="elec-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g filter="url(#elec-shadow)">
+    <!-- Phone Chassis -->
+    <rect x="16" y="6" width="32" height="52" rx="7" fill="url(#elec-body)" stroke="#6366f1" stroke-width="1.5"/>
+    <!-- Phone Screen -->
+    <rect x="19" y="10" width="26" height="44" rx="4" fill="url(#elec-screen)"/>
+    <!-- Dynamic Island / Notch -->
+    <rect x="27" y="12" width="10" height="3" rx="1.5" fill="#0f172a"/>
+    <!-- Screen Gloss reflection -->
+    <path d="M19 10 L45 10 L19 40 Z" fill="#ffffff" opacity="0.2"/>
+    <!-- Home Bar -->
+    <rect x="27" y="51" width="10" height="1.5" rx="1" fill="#ffffff" opacity="0.8"/>
+    <!-- Wireless earbuds floating right -->
+    <circle cx="49" cy="20" r="4" fill="#f8fafc"/>
+    <rect x="47.5" y="22" width="3" height="7" rx="1.5" fill="#e2e8f0"/>
+  </g>
+</svg>

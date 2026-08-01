@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="furn-cushion" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="furn-back" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <filter id="furn-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#furn-shadow)">
+    <!-- Armchair Backrest -->
+    <rect x="14" y="12" width="36" height="30" rx="8" fill="url(#furn-back)"/>
+    <!-- Backrest cushion tufts -->
+    <circle cx="24" cy="22" r="2" fill="#9a3412" opacity="0.6"/>
+    <circle cx="40" cy="22" r="2" fill="#9a3412" opacity="0.6"/>
+    <!-- Seat Cushion -->
+    <rect x="10" y="34" width="44" height="14" rx="6" fill="url(#furn-cushion)"/>
+    <!-- Left Armrest -->
+    <rect x="8" y="24" width="10" height="20" rx="5" fill="#f97316" stroke="#c2410c" stroke-width="1"/>
+    <!-- Right Armrest -->
+    <rect x="46" y="24" width="10" height="20" rx="5" fill="#f97316" stroke="#c2410c" stroke-width="1"/>
+    <!-- Legs -->
+    <path d="M16 48 L12 58 M48 48 L52 58 M24 48 L22 58 M40 48 L42 58" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Highlight -->
+    <path d="M16 16 C24 14 40 14 48 16" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  </g>
+</svg>

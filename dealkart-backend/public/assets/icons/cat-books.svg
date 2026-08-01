@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="book1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="book2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="book3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <filter id="book-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#book-shadow)">
+    <!-- Bottom Book (Blue) -->
+    <rect x="8" y="44" width="48" height="12" rx="3" fill="url(#book3)"/>
+    <rect x="14" y="46" width="40" height="8" rx="1" fill="#f8fafc"/>
+    <rect x="8" y="44" width="7" height="12" rx="2" fill="#3730a3"/>
+
+    <!-- Middle Book (Red) -->
+    <g transform="rotate(-4 32 36)">
+      <rect x="10" y="30" width="44" height="11" rx="3" fill="url(#book2)"/>
+      <rect x="16" y="32" width="36" height="7" rx="1" fill="#f8fafc"/>
+      <rect x="10" y="30" width="7" height="11" rx="2" fill="#9f1239"/>
+    </g>
+
+    <!-- Top Book (Green) -->
+    <g transform="rotate(3 32 20)">
+      <rect x="12" y="16" width="40" height="11" rx="3" fill="url(#book1)"/>
+      <rect x="18" y="18" width="32" height="7" rx="1" fill="#f8fafc"/>
+      <rect x="12" y="16" width="7" height="11" rx="2" fill="#047857"/>
+      <!-- Bookmark ribbon -->
+      <path d="M38 27 L38 38 L41 35 L44 38 L44 27 Z" fill="#fbbf24"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="gold-trophy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="ball-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <filter id="sports-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#sports-shadow)">
+    <!-- Trophy Cup -->
+    <path d="M18 10 L46 10 C46 10 44 28 32 28 C20 28 18 10 18 10 Z" fill="url(#gold-trophy)"/>
+    <!-- Trophy Handles -->
+    <path d="M18 14 C12 14 12 24 20 24" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+    <path d="M46 14 C52 14 52 24 44 24" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+    <!-- Trophy Stem -->
+    <rect x="29" y="28" width="6" height="10" fill="#ca8a04"/>
+    <!-- Trophy Pedestal Base -->
+    <rect x="22" y="38" width="20" height="7" rx="2" fill="#78350f"/>
+
+    <!-- Basketball resting at bottom right -->
+    <circle cx="44" cy="46" r="11" fill="url(#ball-grad)"/>
+    <!-- Basketball lines -->
+    <path d="M33 46 L55 46 M44 35 L44 57 M36 39 C42 42 42 50 36 53 M52 39 C46 42 46 50 52 53" stroke="#431407" stroke-width="1.2"/>
+    <!-- Trophy Highlight -->
+    <path d="M22 13 C26 13 38 13 42 13" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </g>
+</svg>

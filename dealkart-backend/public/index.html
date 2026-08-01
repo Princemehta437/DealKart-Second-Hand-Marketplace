@@ -106,8 +106,20 @@
     .nav-search:focus-within { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
     .nav-search input { flex: 1; border: none; outline: none; padding: 0 18px; font-size: 13px; background: transparent; color: var(--text); }
     .nav-search input::placeholder { color: var(--muted); }
-    .nav-search button { background: var(--grad-btn); color: #fff; border: none; padding: 0 20px; height: 100%; font-size: 15px; display: flex; align-items: center; border-radius: 0 50px 50px 0; transition: opacity 0.2s; }
-    .nav-search button:hover { opacity: 0.85; }
+    .nav-search button {
+      background: var(--grad-btn); color: #fff; border: none; padding: 0 18px;
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      border-radius: 0 50px 50px 0; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+    }
+    .nav-search button:hover {
+      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+      box-shadow: 0 0 15px rgba(124,58,237,0.4);
+    }
+    .nav-search button svg {
+      width: 18px; height: 18px; fill: #ffffff;
+      transition: transform 0.25s ease;
+    }
+    .nav-search button:hover svg { transform: scale(1.15); }
 
     .nav-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
     .nav-wl { position: relative; padding: 8px; border-radius: 50%; color: var(--text); font-size: 18px; transition: background 0.2s; cursor: pointer; }
@@ -140,15 +152,42 @@
     .cat-bar {
       position: sticky; top: var(--nav-h); z-index: 999;
       overflow-x: auto; scrollbar-width: none;
-      background: rgba(5,5,15,0.6);
+      background: rgba(5,5,15,0.75);
       backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
     }
     .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-list { display: flex; gap: 6px; padding: 8px 20px; width: max-content; min-width: 100%; }
-    .cat-pill { display: flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 50px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.2s; border: 1px solid transparent; white-space: nowrap; }
-    .cat-pill:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
-    .cat-pill.on { background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.15)); border-color: rgba(124,58,237,0.5); color: #c4b5fd; box-shadow: 0 0 20px rgba(124,58,237,0.15); }
+    .cat-list { display: flex; gap: 8px; padding: 10px 20px; width: max-content; min-width: 100%; }
+    .cat-pill {
+      display: flex; align-items: center; gap: 8px; padding: 7px 18px;
+      border-radius: 50px; font-size: 13px; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03);
+      white-space: nowrap; backdrop-filter: blur(12px); user-select: none;
+    }
+    .cat-pill .cat-icon {
+      width: 24px; height: 24px; object-fit: contain;
+      filter: drop-shadow(0 2px 5px rgba(0,0,0,0.4));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .cat-pill:hover {
+      color: var(--text); border-color: rgba(124,58,237,0.5);
+      background: rgba(124,58,237,0.15); transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(124,58,237,0.25);
+    }
+    .cat-pill:hover .cat-icon {
+      transform: scale(1.2) rotate(-4deg);
+    }
+    .cat-pill.on {
+      background: linear-gradient(135deg, rgba(124,58,237,0.45), rgba(6,182,212,0.3));
+      border-color: rgba(167,139,250,0.7); color: #ffffff;
+      box-shadow: 0 6px 25px rgba(124,58,237,0.4); font-weight: 700;
+    }
+    .cat-pill.on .cat-icon {
+      transform: scale(1.15);
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.5));
+    }
 
     /* ─── PAGE SYSTEM ────────────────────────────────────── */
     .page { display: none; }
@@ -209,14 +248,29 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 12px 14px;
+      padding: 12px 16px;
       background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.07);
-      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .hero-feature-item .fi-ico { font-size: 24px; }
-    .hero-feature-item .fi-title { font-size: 13px; font-weight: 600; color: var(--text); }
-    .hero-feature-item .fi-desc { font-size: 11px; color: var(--muted); }
+    .hero-feature-item:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(124,58,237,0.4);
+      transform: translateX(6px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .hero-feature-item .fi-ico-img {
+      width: 44px; height: 44px; object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+    .hero-feature-item:hover .fi-ico-img {
+      transform: scale(1.15) rotate(-3deg);
+    }
+    .hero-feature-item .fi-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .hero-feature-item .fi-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     /* ─── SECTION TITLE ──────────────────────────────────── */
     .section { padding: 60px 0; }
@@ -487,7 +541,6 @@
       .msgs-wrap { grid-template-columns: 1fr; }
       .prof-wrap { grid-template-columns: 1fr; }
       .f2 { grid-template-columns: 1fr; }
-    }
     @media (max-width: 520px)  {
       .navbar { padding: 0 12px; gap: 10px; }
       .hero { padding: 36px 0 50px; }
@@ -504,7 +557,11 @@
   <div class="nav-search">
     <input type="text" id="search-input" placeholder="Search products, brands, categories…"
            onkeydown="if(event.key==='Enter') doSearch()">
-    <button onclick="doSearch()">🔍</button>
+    <button onclick="doSearch()" title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor">
+        <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
+      </svg>
+    </button>
   </div>
 
   <div class="nav-right">
@@ -542,17 +599,50 @@
 <!-- ── CATEGORY BAR ────────────────────────────────────────────────── -->
 <div class="cat-bar">
   <div class="cat-list">
-    <div class="cat-pill on" onclick="pickCat(this,'')">🏠 All</div>
-    <div class="cat-pill" onclick="pickCat(this,'Electronics')">📱 Electronics</div>
-    <div class="cat-pill" onclick="pickCat(this,'Furniture')">🪑 Furniture</div>
-    <div class="cat-pill" onclick="pickCat(this,'Books')">📚 Books</div>
-    <div class="cat-pill" onclick="pickCat(this,'Clothing')">👗 Clothing</div>
-    <div class="cat-pill" onclick="pickCat(this,'Vehicles')">🚗 Vehicles</div>
-    <div class="cat-pill" onclick="pickCat(this,'Appliances')">🧺 Appliances</div>
-    <div class="cat-pill" onclick="pickCat(this,'Sports')">⚽ Sports</div>
-    <div class="cat-pill" onclick="pickCat(this,'Music')">🎸 Music</div>
-    <div class="cat-pill" onclick="pickCat(this,'Toys')">🎮 Toys</div>
-    <div class="cat-pill" onclick="pickCat(this,'Other')">📦 Other</div>
+    <div class="cat-pill on" onclick="pickCat(this,'')">
+      <img src="assets/icons/cat-all.svg" class="cat-icon" alt="All">
+      <span>All</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Electronics')">
+      <img src="assets/icons/cat-electronics.svg" class="cat-icon" alt="Electronics">
+      <span>Electronics</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Furniture')">
+      <img src="assets/icons/cat-furniture.svg" class="cat-icon" alt="Furniture">
+      <span>Furniture</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Books')">
+      <img src="assets/icons/cat-books.svg" class="cat-icon" alt="Books">
+      <span>Books</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Clothing')">
+      <img src="assets/icons/cat-clothing.svg" class="cat-icon" alt="Clothing">
+      <span>Clothing</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Vehicles')">
+      <img src="assets/icons/cat-vehicles.svg" class="cat-icon" alt="Vehicles">
+      <span>Vehicles</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Appliances')">
+      <img src="assets/icons/cat-appliances.svg" class="cat-icon" alt="Appliances">
+      <span>Appliances</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Sports')">
+      <img src="assets/icons/cat-sports.svg" class="cat-icon" alt="Sports">
+      <span>Sports</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Music')">
+      <img src="assets/icons/cat-music.svg" class="cat-icon" alt="Music">
+      <span>Music</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Toys')">
+      <img src="assets/icons/cat-toys.svg" class="cat-icon" alt="Toys">
+      <span>Toys</span>
+    </div>
+    <div class="cat-pill" onclick="pickCat(this,'Other')">
+      <img src="assets/icons/cat-other.svg" class="cat-icon" alt="Other">
+      <span>Other</span>
+    </div>
   </div>
 </div>
 
@@ -590,7 +680,7 @@
           <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Built with modern Node.js, Express &amp; MongoDB</div>
 
           <div class="hero-feature-item">
-            <span class="fi-ico">🛡️</span>
+            <img src="assets/icons/feat-shield.svg" class="fi-ico-img" alt="Verified Users &amp; Items">
             <div>
               <div class="fi-title">Verified Users &amp; Items</div>
               <div class="fi-desc">Peer-to-peer authenticated listings</div>
@@ -598,7 +688,7 @@
           </div>
 
           <div class="hero-feature-item">
-            <span class="fi-ico">💬</span>
+            <img src="assets/icons/feat-chat.svg" class="fi-ico-img" alt="Direct Messaging">
             <div>
               <div class="fi-title">Direct Messaging</div>
               <div class="fi-desc">Negotiate &amp; chat safely inside app</div>
@@ -606,7 +696,7 @@
           </div>
 
           <div class="hero-feature-item">
-            <span class="fi-ico">⚡</span>
+            <img src="assets/icons/feat-lightning.svg" class="fi-ico-img" alt="Instant Search &amp; Filters">
             <div>
               <div class="fi-title">Instant Search &amp; Filters</div>
               <div class="fi-desc">Fast query by category &amp; condition</div>
@@ -614,7 +704,7 @@
           </div>
 
           <div class="hero-feature-item">
-            <span class="fi-ico">📊</span>
+            <img src="assets/icons/feat-chart.svg" class="fi-ico-img" alt="Real-Time Admin Dashboard">
             <div>
               <div class="fi-title">Real-Time Admin Dashboard</div>
               <div class="fi-desc">Live collection metrics from MongoDB</div>
@@ -921,8 +1011,6 @@ const $ = id => document.getElementById(id);
 function attachTilt() {}
 function addTilts() {}
 
-
-
 // ── UTILITIES ─────────────────────────────────────────────────────────
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c =>
@@ -1017,19 +1105,94 @@ function doLogout() {
   goto('home'); toast('Logged out');
 }
 
-// ── CATEGORY ─────────────────────────────────────────────────────────
+// ── CATEGORY NAVIGATION (SMOOTH SCROLL & BACK BUTTON) ─────────────────
 function pickCat(el, cat) {
   document.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('on'));
-  el.classList.add('on');
-  activeCat = cat;
-  $('home-title').textContent = cat ? '✦ ' + cat + ' Listings' : '✦ Fresh Listings';
-  const active = document.querySelector('.page.on');
-  if (active && active.id === 'page-browse') loadBrowse(1);
-  else goto('home');
+  if (el) {
+    el.classList.add('on');
+  } else {
+    document.querySelectorAll('.cat-pill').forEach(c => {
+      const txt = c.textContent.trim();
+      if (cat ? txt.includes(cat) : txt === 'All') c.classList.add('on');
+    });
+  }
+
+  activeCat = cat || '';
+
+  // Switch to home page if on another view
+  const homePage = $('page-home');
+  if (homePage && !homePage.classList.contains('on')) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+    homePage.classList.add('on');
+  }
+
+  // Update section title
+  $('home-title').textContent = activeCat ? '✦ ' + activeCat + ' Listings' : '✦ Fresh Listings';
+
+  // Push history state so back button directly goes back to Home (All Categories)
+  if (activeCat) {
+    history.pushState({ cat: activeCat }, '', '#cat=' + encodeURIComponent(activeCat));
+  } else {
+    if (location.hash) history.pushState({ cat: '' }, '', window.location.pathname);
+  }
+
+  // Load listings for selected category
+  loadHome();
+
+  // Automatic smooth scroll to listed items
+  setTimeout(() => {
+    const sec = $('home-title') || $('home-grid');
+    if (sec) {
+      const yOffset = -90; // sticky navbar + category bar height
+      const y = sec.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  }, 100);
 }
+
+// Browser Back Button Handler
+window.addEventListener('popstate', (e) => {
+  const state = e.state;
+  const cat = (state && state.cat) || '';
+  activeCat = cat;
+
+  document.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('on'));
+  document.querySelectorAll('.cat-pill').forEach(c => {
+    const txt = c.textContent.trim();
+    if (cat ? txt.includes(cat) : txt === 'All') c.classList.add('on');
+  });
+
+  $('home-title').textContent = cat ? '✦ ' + cat + ' Listings' : '✦ Fresh Listings';
+
+  const homePage = $('page-home');
+  if (homePage && !homePage.classList.contains('on')) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+    homePage.classList.add('on');
+  }
+
+  loadHome();
+
+  if (!cat) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
 
 // ── CARDS ─────────────────────────────────────────────────────────────
 const CAT_EMOJI = {Electronics:'📱',Furniture:'🪑',Books:'📚',Clothing:'👗',Vehicles:'🚗',Appliances:'🧺',Sports:'⚽',Music:'🎸',Toys:'🎮',Other:'📦'};
+const CAT_ICON = {
+  All: 'assets/icons/cat-all.svg',
+  Electronics: 'assets/icons/cat-electronics.svg',
+  Furniture: 'assets/icons/cat-furniture.svg',
+  Books: 'assets/icons/cat-books.svg',
+  Clothing: 'assets/icons/cat-clothing.svg',
+  Vehicles: 'assets/icons/cat-vehicles.svg',
+  Appliances: 'assets/icons/cat-appliances.svg',
+  Sports: 'assets/icons/cat-sports.svg',
+  Music: 'assets/icons/cat-music.svg',
+  Toys: 'assets/icons/cat-toys.svg',
+  Other: 'assets/icons/cat-other.svg'
+};
+
 function condCls(c) {
   if (c==='Like New')  return 'cn-liken';
   if (c==='Excellent') return 'cn-exc';
@@ -1043,11 +1206,14 @@ function buildCard(item) {
   const img  = (item.images && item.images[0]) || '';
   const saved = wl.includes(id);
   const orig  = item.original_price || item.originalPrice;
+  const catIcon = CAT_ICON[item.category] || CAT_ICON.Other;
   return `
   <div class="pcard" onclick="openItem('${id}')">
     <div class="pcard-img">
       ${img ? `<img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" onerror="this.parentElement.querySelector('.pcard-emoji').style.display='flex';this.remove()">` : ''}
-      <div class="pcard-emoji" style="${img?'display:none':'display:flex'}">${CAT_EMOJI[item.category]||'📦'}</div>
+      <div class="pcard-emoji" style="${img?'display:none':'display:flex'}">
+        <img src="${catIcon}" class="pcard-cat-img" style="width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.4))" alt="${esc(item.category)}">
+      </div>
       <div class="pcard-overlay"></div>
       <span class="pcard-cond ${condCls(item.condition)}">${esc(item.condition)}</span>
       <button class="pcard-heart" onclick="toggleWL(event,'${id}')">${saved?'❤️':'🤍'}</button>
@@ -1138,7 +1304,7 @@ function renderDetail(item) {
 
   // Main image
   if (images[0]) $('d-main').innerHTML=`<img src="${esc(images[0])}" alt="${esc(item.title)}">`;
-  else { $('d-main').textContent = CAT_EMOJI[item.category]||'📦'; }
+  else { $('d-main').innerHTML = `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%"><img src="${CAT_ICON[item.category]||CAT_ICON.Other}" style="width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.4))" alt="${esc(item.category)}"></div>`; }
 
   // Thumbs
   $('d-thumbs').innerHTML = images.length>1

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="all-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="all-roof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="all-door" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <filter id="all-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#all-shadow)">
+    <!-- Base House/Store Body -->
+    <path d="M12 28 C12 24 14 22 18 22 L46 22 C50 22 52 24 52 28 L52 50 C52 54 50 56 46 56 L18 56 C14 56 12 54 12 50 Z" fill="url(#all-bg)"/>
+    <!-- 3D Roof -->
+    <path d="M8 26 L32 8 L56 26 C57 26.8 56.5 28 55 28 L9 28 C7.5 28 7 26.8 8 26 Z" fill="url(#all-roof)"/>
+    <!-- Roof highlight -->
+    <path d="M11 25 L32 9 L53 25" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <!-- Door / Entrance -->
+    <rect x="25" y="36" width="14" height="20" rx="3" fill="url(#all-door)"/>
+    <circle cx="36" cy="46" r="1.5" fill="#ffffff"/>
+    <!-- Windows -->
+    <rect x="17" y="32" width="8" height="8" rx="2" fill="#ffffff" opacity="0.85"/>
+    <rect x="39" y="32" width="8" height="8" rx="2" fill="#ffffff" opacity="0.85"/>
+    <!-- Glossy Overlay -->
+    <path d="M12 28 C12 24 14 22 18 22 L46 22 C50 22 52 24 52 28 L32 38 Z" fill="#ffffff" opacity="0.15"/>
+  </g>
+</svg>

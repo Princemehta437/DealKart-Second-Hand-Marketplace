@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="car-body" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="car-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="car-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g filter="url(#car-shadow)">
+    <!-- Car Cabin / Roof -->
+    <path d="M16 28 C20 20 26 16 34 16 L42 16 C48 16 51 21 54 28 Z" fill="#7f1d1d"/>
+    <!-- Windshield & Windows -->
+    <path d="M18 27 C22 21 27 18 34 18 L42 18 C46 18 48 22 50 27 Z" fill="url(#car-glass)"/>
+    <!-- Car Main Chassis -->
+    <path d="M6 34 C6 29 10 27 14 27 L50 27 C56 27 60 30 60 35 L60 42 C60 45 57 47 54 47 L10 47 C7 47 6 44 6 42 Z" fill="url(#car-body)"/>
+    <!-- Front Headlight -->
+    <path d="M52 30 C56 30 58 32 58 35 L52 35 Z" fill="#fef08a"/>
+    <!-- Rear Taillight -->
+    <rect x="6" y="32" width="4" height="6" rx="1" fill="#fee2e2"/>
+    <!-- Wheels -->
+    <circle cx="18" cy="47" r="7" fill="#1e293b"/>
+    <circle cx="18" cy="47" r="4" fill="#94a3b8"/>
+    <circle cx="18" cy="47" r="2" fill="#334155"/>
+    <circle cx="46" cy="47" r="7" fill="#1e293b"/>
+    <circle cx="46" cy="47" r="4" fill="#94a3b8"/>
+    <circle cx="46" cy="47" r="2" fill="#334155"/>
+    <!-- Side Reflection Line -->
+    <path d="M10 32 L54 32" stroke="#ffffff" stroke-width="1.5" opacity="0.3"/>
+  </g>
+</svg>

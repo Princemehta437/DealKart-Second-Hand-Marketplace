@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="ctrl-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="ctrl-grip" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <filter id="ctrl-shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <g filter="url(#ctrl-shadow)">
+    <!-- Main Controller Base -->
+    <path d="M16 18 L48 18 C52 18 56 22 55 28 L50 48 C49 53 43 56 38 52 L34 48 C33 47 31 47 30 48 L26 52 C21 56 15 53 14 48 L9 28 C8 22 12 18 16 18 Z" fill="url(#ctrl-body)"/>
+
+    <!-- Left D-Pad -->
+    <path d="M18 28 H24 V34 H18 Z M21 25 V37 M15 31 H27" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Right Action Buttons -->
+    <circle cx="44" cy="26" r="2.5" fill="#f43f5e"/>
+    <circle cx="49" cy="31" r="2.5" fill="#10b981"/>
+    <circle cx="44" cy="36" r="2.5" fill="#f59e0b"/>
+    <circle cx="39" cy="31" r="2.5" fill="#6366f1"/>
+
+    <!-- Thumbsticks -->
+    <circle cx="25" cy="40" r="5" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+    <circle cx="39" cy="40" r="5" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+
+    <!-- Gloss Highlight -->
+    <path d="M18 20 C28 19 36 19 46 20" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  </g>
+</svg>
