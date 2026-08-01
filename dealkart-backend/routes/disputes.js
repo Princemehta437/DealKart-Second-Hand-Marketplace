@@ -1,91 +1,57 @@
 // ===========================================
-// Dispute resolution routes
+// Disputes — MongoDB Edition
 // ===========================================
-const express = require('express');
-const db = require('../db/db').adapter;
+const express     = require('express');
+const Dispute     = require('../models/Dispute');
+const Transaction = require('../models/Transaction');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ===========================================
-// POST /api/disputes - file a dispute
-// body: { transactionId, reason, description, requestedResolution }
-// ===========================================
-router.post('/', requireAuth, (req, res) => {
-  const { transactionId, reason, description, requestedResolution } = req.body;
-  if (!transactionId || !reason) return res.status(400).json({ error: 'transactionId and reason are required.' });
+// ── POST /api/disputes ─────────────────────
+router.post('/', requireAuth, async (req, res) => {
+  try {
+    const { transactionId, reason, description, requestedResolution } = req.body;
+    if (!transactionId || !reason) {
+      return res.status(400).json({ error: 'transactionId and reason are required.' });
+    }
 
-  const tx = db.prepare('SELECT * FROM transactions WHERE id = ?').get(transactionId);
-  if (!tx) return res.status(404).json({ error: 'Transaction not found.' });
-  if (tx.buyer_id !== req.user.id && tx.seller_id !== req.user.id) {
-    return res.status(403).json({ error: 'Not authorized for this transaction.' });
+    const tx = await Transaction.findById(transactionId);
+    if (!tx) return res.status(404).json({ error: 'Transaction not found.' });
+
+    const isBuyer  = tx.buyer.toString()  === req.user.id;
+    const isSeller = tx.seller.toString() === req.user.id;
+    if (!isBuyer && !isSeller) return res.status(403).json({ error: 'Not authorized for this transaction.' });
+
+    const dispute = await Dispute.create({
+      transaction:         transactionId,
+      filedBy:             req.user.id,
+      reason,
+      description:         description || undefined,
+      requestedResolution: requestedResolution || undefined
+    });
+
+    // Update transaction status
+    await Transaction.findByIdAndUpdate(transactionId, { status: 'disputed' });
+
+    res.status(201).json({ dispute: { id: dispute._id, status: dispute.status } });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-
-  const result = db.prepare(`
-    INSERT INTO disputes (transaction_id, filed_by, reason, description, requested_resolution)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(transactionId, req.user.id, reason, description || null, requestedResolution || null);
-
-  db.prepare("UPDATE transactions SET status = 'disputed', updated_at = datetime('now') WHERE id = ?").run(transactionId);
-
-  res.status(201).json({ dispute: { id: result.lastInsertRowid, status: 'open' } });
 });
 
-// ===========================================
-// GET /api/disputes/mine - disputes involving current user
-// ===========================================
-router.get('/mine', requireAuth, (req, res) => {
-  const rows = db.prepare(`
-    SELECT d.*, t.amount, t.listing_id, l.title as listing_title
-    FROM disputes d
-    JOIN transactions t ON t.id = d.transaction_id
-    JOIN listings l ON l.id = t.listing_id
-    WHERE t.buyer_id = ? OR t.seller_id = ?
-    ORDER BY d.created_at DESC
-  `).all(req.user.id, req.user.id);
-  res.json({ disputes: rows });
-});
+// ── GET /api/disputes/mine ─────────────────
+router.get('/mine', requireAuth, async (req, res) => {
+  try {
+    const disputes = await Dispute.find({ filedBy: req.user.id })
+      .populate({ path: 'transaction', populate: { path: 'listing', select: 'title' } })
+      .sort({ createdAt: -1 })
+      .lean();
 
-// ===========================================
-// ADMIN: GET /api/disputes - all open disputes (for moderation)
-// In production, protect this with an admin-only role check.
-// ===========================================
-router.get('/', requireAuth, (req, res) => {
-  const rows = db.prepare(`
-    SELECT d.*, t.amount, t.buyer_id, t.seller_id, l.title as listing_title
-    FROM disputes d
-    JOIN transactions t ON t.id = d.transaction_id
-    JOIN listings l ON l.id = t.listing_id
-    ORDER BY d.created_at DESC
-  `).all();
-  res.json({ disputes: rows });
-});
-
-// ===========================================
-// ADMIN: PUT /api/disputes/:id/resolve
-// body: { resolution: 'full_refund' | 'partial_refund' | 'release_to_seller', amount?, notes? }
-// ===========================================
-router.put('/:id/resolve', requireAuth, (req, res) => {
-  const dispute = db.prepare('SELECT * FROM disputes WHERE id = ?').get(req.params.id);
-  if (!dispute) return res.status(404).json({ error: 'Dispute not found.' });
-
-  const { resolution, notes } = req.body;
-  if (!resolution) return res.status(400).json({ error: 'resolution is required.' });
-
-  let newTxStatus = 'completed';
-  if (resolution === 'full_refund' || resolution === 'partial_refund') newTxStatus = 'refunded';
-
-  db.prepare("UPDATE transactions SET status = ?, updated_at = datetime('now') WHERE id = ?")
-    .run(newTxStatus, dispute.transaction_id);
-
-  db.prepare("UPDATE disputes SET status = 'resolved', resolution = ?, resolved_at = datetime('now') WHERE id = ?")
-    .run(`${resolution}${notes ? ': ' + notes : ''}`, dispute.id);
-
-  // NOTE: In production with real Stripe Connect, a refund would be issued here via:
-  //   await stripe.refunds.create({ payment_intent: tx.stripe_payment_intent_id, amount: ... })
-  console.log(`[Dispute] #${dispute.id} resolved: ${resolution}`);
-
-  res.json({ message: 'Dispute resolved.', status: newTxStatus });
+    res.json({ disputes });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

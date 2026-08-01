@@ -1,217 +1,293 @@
 // ===========================================
-// Listings routes: browse, search, filter,
-// create/edit/delete with image upload
+// Listings Routes — MongoDB / Mongoose Edition
+// GET /, GET /:id, POST /, PUT /:id,
+// DELETE /:id, GET /mine/all, GET /search
 // ===========================================
 const express = require('express');
-const db = require('../db/db').adapter;
+const Listing = require('../models/Listing');
+const User    = require('../models/User');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const upload  = require('../middleware/upload');
 
 const router = express.Router();
 
-// CO2 savings estimate per category (kg of CO2 saved vs buying new)
+// CO2 savings per category (kg)
 const CO2_MAP = {
   Electronics: 45, Fashion: 8, 'Home & Garden': 35, Sports: 20,
   Books: 5, Music: 25, Toys: 15, Vehicles: 200
 };
 
-function attachImages(listing) {
-  const images = db.prepare('SELECT url FROM listing_images WHERE listing_id = ? ORDER BY position ASC').all(listing.id);
+// Helper: shape a listing doc into the API response format
+function formatListing(listing) {
+  const s = listing.seller;
   return {
-    ...listing,
-    acceptOffers: !!listing.accept_offers,
-    images: images.map(i => i.url),
-    image: images[0] ? images[0].url : null
+    id:           listing._id,
+    title:        listing.title,
+    description:  listing.description,
+    category:     listing.category,
+    condition:    listing.condition,
+    brand:        listing.brand,
+    model:        listing.model,
+    price:        listing.price,
+    original:     listing.originalPrice,
+    original_price: listing.originalPrice,
+    minPrice:     listing.minPrice,
+    acceptOffers: listing.acceptOffers,
+    location:     listing.location,
+    pickup:       listing.pickupMethod,
+    pickup_method: listing.pickupMethod,
+    co2:          listing.co2Estimate,
+    co2_estimate: listing.co2Estimate,
+    images:       listing.images || [],
+    img:          (listing.images && listing.images[0]) || null,
+    status:       listing.status,
+    views:        listing.views,
+    createdAt:    listing.createdAt,
+    created_at:   listing.createdAt,
+    seller: s ? {
+      id:          s._id,
+      name:        s.name,
+      city:        s.city,
+      verified:    s.verified,
+      avatar_color: s.avatarColor,
+      avatarColor:  s.avatarColor
+    } : null
   };
 }
 
-function attachSeller(listing) {
-  const seller = db.prepare('SELECT id, name, city, verified, avatar_color FROM users WHERE id = ?').get(listing.seller_id);
-  return { ...listing, seller };
-}
+// ===========================================
+// GET /api/listings/search?q=... (live suggestions)
+// Returns up to 8 quick results for autocomplete
+// ===========================================
+router.get('/search', async (req, res) => {
+  try {
+    const { q } = req.query;
+    if (!q || q.trim().length < 2) return res.json({ suggestions: [] });
+
+    const listings = await Listing.find({
+      status: 'active',
+      $or: [
+        { title:    { $regex: q, $options: 'i' } },
+        { brand:    { $regex: q, $options: 'i' } },
+        { category: { $regex: q, $options: 'i' } }
+      ]
+    })
+      .select('title category price images')
+      .limit(8)
+      .lean();
+
+    res.json({
+      suggestions: listings.map(l => ({
+        id:       l._id,
+        title:    l.title,
+        category: l.category,
+        price:    l.price,
+        img:      (l.images && l.images[0]) || null
+      }))
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ===========================================
+// GET /api/listings/mine/all — current user's listings
+// MUST be before /:id to avoid "mine" being treated as an ID
+// ===========================================
+router.get('/mine/all', requireAuth, async (req, res) => {
+  try {
+    const listings = await Listing.find({ seller: req.user.id })
+      .populate('seller', 'name city verified avatarColor')
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json({ listings: listings.map(formatListing) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // ===========================================
 // GET /api/listings
-// Query params: category, minPrice, maxPrice, condition (comma list),
-// location, verified (1), localPickup (1), q (search), sort, page, limit
+// Query: category, minPrice, maxPrice, condition (comma list),
+//        location, verified, localPickup, q, sort, page, limit
 // ===========================================
-router.get('/', (req, res) => {
-  const {
-    category, minPrice, maxPrice, condition, location,
-    verified, localPickup, q, sort = 'recent', page = 1, limit = 12
-  } = req.query;
+router.get('/', async (req, res) => {
+  try {
+    const {
+      category, minPrice, maxPrice, condition, location,
+      verified, localPickup, q,
+      sort = 'recent', page = 1, limit = 12
+    } = req.query;
 
-  let where = ["l.status = 'active'"];
-  let params = [];
+    const filter = { status: 'active' };
 
-  if (category) { where.push('l.category = ?'); params.push(category); }
-  if (minPrice) { where.push('l.price >= ?'); params.push(Number(minPrice)); }
-  if (maxPrice) { where.push('l.price <= ?'); params.push(Number(maxPrice)); }
-  if (location) { where.push('l.location LIKE ?'); params.push(`%${location}%`); }
-  if (verified === '1') { where.push('u.verified = 1'); }
-  if (localPickup === '1') { where.push("l.pickup_method LIKE '%Local%'"); }
-  if (q) { where.push('(l.title LIKE ? OR l.category LIKE ? OR l.brand LIKE ?)'); params.push(`%${q}%`, `%${q}%`, `%${q}%`); }
-  if (condition) {
-    const conds = condition.split(',').map(c => c.trim()).filter(Boolean);
-    if (conds.length) {
-      where.push(`l.condition IN (${conds.map(() => '?').join(',')})`);
-      params.push(...conds);
+    if (category)         filter.category = category;
+    if (minPrice)         filter.price = { ...filter.price, $gte: Number(minPrice) };
+    if (maxPrice)         filter.price = { ...filter.price, $lte: Number(maxPrice) };
+    if (location)         filter.location = { $regex: location, $options: 'i' };
+    if (localPickup === '1') filter.pickupMethod = { $regex: 'Local', $options: 'i' };
+    if (condition) {
+      const conds = condition.split(',').map(c => c.trim()).filter(Boolean);
+      if (conds.length) filter.condition = { $in: conds };
     }
-  }
-
-  let orderBy = 'l.created_at DESC';
-  if (sort === 'price-asc') orderBy = 'l.price ASC';
-  else if (sort === 'price-desc') orderBy = 'l.price DESC';
-  else if (sort === 'popular') orderBy = 'l.views DESC';
-
-  const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const limitNum = Math.min(Number(limit) || 12, 50);
-  const offset = (Math.max(Number(page) || 1, 1) - 1) * limitNum;
-
-  const countRow = db.prepare(`
-    SELECT COUNT(*) as count FROM listings l
-    JOIN users u ON u.id = l.seller_id
-    ${whereClause}
-  `).get(...params);
-
-  const rows = db.prepare(`
-    SELECT l.*, u.name as seller_name, u.verified as seller_verified, u.avatar_color as seller_avatar_color
-    FROM listings l
-    JOIN users u ON u.id = l.seller_id
-    ${whereClause}
-    ORDER BY ${orderBy}
-    LIMIT ? OFFSET ?
-  `).all(...params, limitNum, offset);
-
-  const listings = rows.map(row => {
-    const images = db.prepare('SELECT url FROM listing_images WHERE listing_id = ? ORDER BY position ASC').all(row.id);
-    return {
-      id: row.id,
-      title: row.title,
-      category: row.category,
-      condition: row.condition,
-      price: row.price,
-      original: row.original_price,
-      location: row.location,
-      pickup: row.pickup_method,
-      co2: row.co2_estimate,
-      views: row.views,
-      acceptOffers: !!row.accept_offers,
-      createdAt: row.created_at,
-      seller: { name: row.seller_name, verified: !!row.seller_verified, avatarColor: row.seller_avatar_color },
-      images: images.map(i => i.url),
-      img: images[0] ? images[0].url : null
-    };
-  });
-
-  res.json({
-    listings,
-    total: countRow.count,
-    page: Number(page) || 1,
-    totalPages: Math.ceil(countRow.count / limitNum)
-  });
-});
-
-// ===========================================
-// GET /api/listings/:id
-// ===========================================
-router.get('/:id', optionalAuth, (req, res) => {
-  const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(req.params.id);
-  if (!listing) return res.status(404).json({ error: 'Listing not found.' });
-
-  // increment view count (only if not the owner)
-  if (!req.user || req.user.id !== listing.seller_id) {
-    db.prepare('UPDATE listings SET views = views + 1 WHERE id = ?').run(listing.id);
-    listing.views += 1;
-  }
-
-  const full = attachSeller(attachImages(listing));
-  res.json({ listing: full });
-});
-
-// ===========================================
-// POST /api/listings - create a new listing
-// multipart/form-data with up to 10 "images" files + JSON fields
-// ===========================================
-router.post('/', requireAuth, upload.array('images', 10), (req, res) => {
-  const {
-    title, description, category, condition, brand, model,
-    price, originalPrice, minPrice, acceptOffers, location, pickupMethod
-  } = req.body;
-
-  if (!title || !category || !condition || !price || !location) {
-    return res.status(400).json({ error: 'title, category, condition, price, and location are required.' });
-  }
-
-  const co2 = CO2_MAP[category] || 20;
-
-  const result = db.prepare(`
-    INSERT INTO listings
-      (seller_id, title, description, category, condition, brand, model, price, original_price, min_price, accept_offers, location, pickup_method, co2_estimate)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    req.user.id, title, description || null, category, condition, brand || null, model || null,
-    Number(price), originalPrice ? Number(originalPrice) : null, minPrice ? Number(minPrice) : null,
-    acceptOffers === 'false' ? 0 : 1, location, pickupMethod || 'Delivery + Local Pickup', co2
-  );
-
-  const listingId = result.lastInsertRowid;
-
-  const files = req.files || [];
-  files.forEach((file, idx) => {
-    db.prepare('INSERT INTO listing_images (listing_id, url, position) VALUES (?, ?, ?)')
-      .run(listingId, `/uploads/${file.filename}`, idx);
-  });
-
-  const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(listingId);
-  res.status(201).json({ listing: attachImages(listing) });
-});
-
-// ===========================================
-// PUT /api/listings/:id - update a listing (owner only)
-// ===========================================
-router.put('/:id', requireAuth, (req, res) => {
-  const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(req.params.id);
-  if (!listing) return res.status(404).json({ error: 'Listing not found.' });
-  if (listing.seller_id !== req.user.id) return res.status(403).json({ error: 'You can only edit your own listings.' });
-
-  const fields = ['title', 'description', 'category', 'condition', 'brand', 'model', 'price', 'min_price', 'accept_offers', 'location', 'pickup_method', 'status'];
-  const updates = [];
-  const values = [];
-  for (const f of fields) {
-    const bodyKey = f.replace(/_([a-z])/g, (_, c) => c.toUpperCase()); // snake->camel
-    if (req.body[bodyKey] !== undefined) {
-      updates.push(`${f} = ?`);
-      values.push(req.body[bodyKey]);
+    if (q) {
+      filter.$or = [
+        { title:       { $regex: q, $options: 'i' } },
+        { category:    { $regex: q, $options: 'i' } },
+        { brand:       { $regex: q, $options: 'i' } },
+        { description: { $regex: q, $options: 'i' } }
+      ];
     }
-  }
-  if (updates.length) {
-    updates.push("updated_at = datetime('now')");
-    db.prepare(`UPDATE listings SET ${updates.join(', ')} WHERE id = ?`).run(...values, listing.id);
-  }
 
-  const updated = db.prepare('SELECT * FROM listings WHERE id = ?').get(listing.id);
-  res.json({ listing: attachImages(updated) });
+    // Sort
+    let sortObj = { createdAt: -1 };
+    if (sort === 'price-asc')  sortObj = { price: 1 };
+    if (sort === 'price-desc') sortObj = { price: -1 };
+    if (sort === 'popular')    sortObj = { views: -1 };
+
+    const limitNum = Math.min(Number(limit) || 12, 50);
+    const pageNum  = Math.max(Number(page)  || 1,  1);
+    const skip     = (pageNum - 1) * limitNum;
+
+    // If verified-only, need to filter by seller's verified field via aggregation
+    if (verified === '1') {
+      // Get verified seller IDs first
+      const verifiedSellers = await User.find({ verified: true }).select('_id').lean();
+      filter.seller = { $in: verifiedSellers.map(u => u._id) };
+    }
+
+    const [listings, total] = await Promise.all([
+      Listing.find(filter)
+        .populate('seller', 'name city verified avatarColor')
+        .sort(sortObj)
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Listing.countDocuments(filter)
+    ]);
+
+    res.json({
+      listings:   listings.map(formatListing),
+      total,
+      page:       pageNum,
+      totalPages: Math.ceil(total / limitNum)
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ===========================================
+// GET /api/listings/:id — single listing
+// ===========================================
+router.get('/:id', optionalAuth, async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.id)
+      .populate('seller', 'name city verified avatarColor')
+      .lean();
+
+    if (!listing) return res.status(404).json({ error: 'Listing not found.' });
+
+    // Increment views (not for seller)
+    const isOwner = req.user && req.user.id === listing.seller._id.toString();
+    if (!isOwner) {
+      await Listing.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
+      listing.views = (listing.views || 0) + 1;
+    }
+
+    res.json({ listing: formatListing(listing) });
+  } catch (err) {
+    if (err.name === 'CastError') return res.status(404).json({ error: 'Listing not found.' });
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ===========================================
+// POST /api/listings — create listing
+// multipart/form-data with up to 10 "images" files
+// ===========================================
+router.post('/', requireAuth, upload.array('images', 10), async (req, res) => {
+  try {
+    const {
+      title, description, category, condition, brand, model,
+      price, originalPrice, minPrice, acceptOffers, location, pickupMethod
+    } = req.body;
+
+    if (!title || !category || !condition || !price || !location) {
+      return res.status(400).json({ error: 'title, category, condition, price, and location are required.' });
+    }
+
+    const imageUrls = (req.files || []).map(f => `/uploads/${f.filename}`);
+
+    const listing = await Listing.create({
+      seller:        req.user.id,
+      title,
+      description:   description || undefined,
+      category,
+      condition,
+      brand:         brand || undefined,
+      model:         model || undefined,
+      price:         Number(price),
+      originalPrice: originalPrice ? Number(originalPrice) : undefined,
+      minPrice:      minPrice ? Number(minPrice) : undefined,
+      acceptOffers:  acceptOffers === 'false' ? false : true,
+      location,
+      pickupMethod:  pickupMethod || 'Delivery + Local Pickup',
+      co2Estimate:   CO2_MAP[category] || 20,
+      images:        imageUrls
+    });
+
+    const populated = await listing.populate('seller', 'name city verified avatarColor');
+    res.status(201).json({ listing: formatListing(populated.toObject()) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ===========================================
+// PUT /api/listings/:id — update (owner only)
+// ===========================================
+router.put('/:id', requireAuth, async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.id);
+    if (!listing) return res.status(404).json({ error: 'Listing not found.' });
+    if (listing.seller.toString() !== req.user.id) {
+      return res.status(403).json({ error: 'You can only edit your own listings.' });
+    }
+
+    const allowed = ['title', 'description', 'category', 'condition', 'brand', 'model',
+                     'price', 'minPrice', 'acceptOffers', 'location', 'pickupMethod', 'status'];
+    const updates = {};
+    for (const field of allowed) {
+      if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+
+    const updated = await Listing.findByIdAndUpdate(req.params.id, updates, { new: true })
+      .populate('seller', 'name city verified avatarColor')
+      .lean();
+
+    res.json({ listing: formatListing(updated) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // ===========================================
 // DELETE /api/listings/:id (owner only)
 // ===========================================
-router.delete('/:id', requireAuth, (req, res) => {
-  const listing = db.prepare('SELECT * FROM listings WHERE id = ?').get(req.params.id);
-  if (!listing) return res.status(404).json({ error: 'Listing not found.' });
-  if (listing.seller_id !== req.user.id) return res.status(403).json({ error: 'You can only delete your own listings.' });
+router.delete('/:id', requireAuth, async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.id);
+    if (!listing) return res.status(404).json({ error: 'Listing not found.' });
+    if (listing.seller.toString() !== req.user.id) {
+      return res.status(403).json({ error: 'You can only delete your own listings.' });
+    }
 
-  db.prepare('DELETE FROM listings WHERE id = ?').run(listing.id);
-  res.json({ message: 'Listing deleted.' });
-});
-
-// ===========================================
-// GET /api/listings/mine/all - current user's listings
-// ===========================================
-router.get('/mine/all', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM listings WHERE seller_id = ? ORDER BY created_at DESC').all(req.user.id);
-  res.json({ listings: rows.map(attachImages) });
+    await listing.deleteOne();
+    res.json({ message: 'Listing deleted.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

@@ -1,884 +1,1424 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DealKart — Buy & Sell Second-Hand Items</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DealKart — The Future of Second-Hand Commerce</title>
+  <meta name="description" content="DealKart — India's most premium marketplace for pre-loved goods. Buy and sell with confidence.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ─── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      background: #05050f;
+      color: #f1f5f9;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input, textarea, select { font-family: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ─── DESIGN TOKENS ─────────────────────────────────── */
+    :root {
+      --bg:          #05050f;
+      --bg2:         #0d0d2b;
+      --surface:     rgba(255,255,255,0.04);
+      --surface2:    rgba(255,255,255,0.07);
+      --border:      rgba(255,255,255,0.08);
+      --border2:     rgba(255,255,255,0.14);
+      --text:        #f1f5f9;
+      --muted:       rgba(241,245,249,0.45);
+      --violet:      #7c3aed;
+      --violet2:     #6d28d9;
+      --cyan:        #06b6d4;
+      --orange:      #f97316;
+      --pink:        #ec4899;
+      --success:     #10b981;
+      --danger:      #ef4444;
+      --glow-v:      rgba(124,58,237,0.35);
+      --glow-c:      rgba(6,182,212,0.25);
+      --grad:        linear-gradient(135deg, #7c3aed, #ec4899, #06b6d4);
+      --grad-btn:    linear-gradient(135deg, #7c3aed, #4f46e5);
+      --nav-h:       64px;
+      --cat-h:       52px;
+      --radius:      14px;
+      --radius-lg:   20px;
+      --radius-xl:   28px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.4);
+      --shadow-lg:   0 8px 48px rgba(0,0,0,0.6);
+    }
+
+    /* ─── SIMPLE STATIC BACKGROUND ─────────────────────── */
+    body {
+      background: radial-gradient(circle at 50% 0%, #1a103c 0%, #05050f 70%);
+      background-attachment: fixed;
+    }
+
+    /* ─── GLASS UTIL ─────────────────────────────────────── */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border);
+    }
+    .glass2 {
+      background: var(--surface2);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid var(--border2);
+    }
+    .gradient-text {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── NAVBAR ─────────────────────────────────────────── */
+    .navbar {
+      position: sticky; top: 0; z-index: 1000;
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      padding: 0 24px; gap: 16px;
+      background: rgba(5,5,15,0.75);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-size: 22px; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap; }
+    .nav-logo span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .nav-search {
+      flex: 1; max-width: 480px;
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 50px; overflow: hidden;
+      height: 42px; transition: border-color 0.2s;
+    }
+    .nav-search:focus-within { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
+    .nav-search input { flex: 1; border: none; outline: none; padding: 0 18px; font-size: 13px; background: transparent; color: var(--text); }
+    .nav-search input::placeholder { color: var(--muted); }
+    .nav-search button { background: var(--grad-btn); color: #fff; border: none; padding: 0 20px; height: 100%; font-size: 15px; display: flex; align-items: center; border-radius: 0 50px 50px 0; transition: opacity 0.2s; }
+    .nav-search button:hover { opacity: 0.85; }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
+    .nav-wl { position: relative; padding: 8px; border-radius: 50%; color: var(--text); font-size: 18px; transition: background 0.2s; cursor: pointer; }
+    .nav-wl:hover { background: var(--surface2); }
+    .wl-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); display: none; box-shadow: 0 0 8px var(--orange); }
+    .wl-dot.show { display: block; }
+
+    .btn-login { padding: 9px 18px; border-radius: 50px; border: 1px solid var(--border2); color: var(--text); font-size: 13px; font-weight: 500; transition: all 0.2s; }
+    .btn-login:hover { background: var(--surface2); }
+    .btn-signup { padding: 9px 20px; border-radius: 50px; background: var(--grad-btn); color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 4px 20px var(--glow-v); transition: all 0.2s; }
+    .btn-signup:hover { box-shadow: 0 6px 28px var(--glow-v); transform: translateY(-1px); }
+    .btn-sell { padding: 9px 20px; border-radius: 50px; background: linear-gradient(135deg, #f97316, #ef4444); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 4px 20px rgba(249,115,22,0.4); transition: all 0.2s; }
+    .btn-sell:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(249,115,22,0.5); }
+
+    /* User avatar menu */
+    .u-menu { position: relative; }
+    .u-av { width: 36px; height: 36px; border-radius: 50%; background: var(--grad-btn); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; background-clip: padding-box; transition: all 0.2s; position: relative; }
+    .u-av::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: var(--grad); z-index: -1; }
+    .u-dd { position: absolute; top: calc(100% + 12px); right: 0; width: 200px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-lg); display: none; }
+    .u-dd.open { display: block; }
+    .u-dd-head { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .u-dd-head strong { display: block; font-size: 13px; }
+    .u-dd-head span { font-size: 12px; color: var(--muted); }
+    .u-dd-item { display: flex; align-items: center; gap: 9px; padding: 11px 16px; font-size: 13px; color: var(--text); transition: background 0.15s; width: 100%; text-align: left; }
+    .u-dd-item:hover { background: var(--surface2); }
+    .u-dd-item.red { color: var(--danger); }
+    .u-dd-sep { border-top: 1px solid var(--border); }
+
+    /* ─── CATEGORY BAR ───────────────────────────────────── */
+    .cat-bar {
+      position: sticky; top: var(--nav-h); z-index: 999;
+      overflow-x: auto; scrollbar-width: none;
+      background: rgba(5,5,15,0.6);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-list { display: flex; gap: 6px; padding: 8px 20px; width: max-content; min-width: 100%; }
+    .cat-pill { display: flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 50px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.2s; border: 1px solid transparent; white-space: nowrap; }
+    .cat-pill:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+    .cat-pill.on { background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.15)); border-color: rgba(124,58,237,0.5); color: #c4b5fd; box-shadow: 0 0 20px rgba(124,58,237,0.15); }
+
+    /* ─── PAGE SYSTEM ────────────────────────────────────── */
+    .page { display: none; }
+    .page.on { display: block; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+    /* ─── HERO ───────────────────────────────────────────── */
+    .hero {
+      min-height: calc(100vh - var(--nav-h) - var(--cat-h));
+      display: flex; align-items: center;
+      padding: 60px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-inner { display: flex; align-items: center; gap: 60px; }
+    .hero-left { flex: 1; max-width: 580px; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 50px; background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.3); font-size: 12px; font-weight: 600; color: #c4b5fd; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 20px; }
+    .hero-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #7c3aed; box-shadow: 0 0 10px #7c3aed; animation: pulse-dot 2s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:0.7} }
+
+    .hero-h1 { font-size: clamp(36px, 4.5vw, 60px); font-weight: 700; line-height: 1.1; letter-spacing: -1px; margin-bottom: 18px; }
+    .hero-sub { font-size: 17px; color: var(--muted); line-height: 1.7; margin-bottom: 36px; max-width: 460px; }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-primary-grad {
+      padding: 14px 28px; border-radius: 50px;
+      background: var(--grad-btn); color: #fff; font-size: 15px; font-weight: 600;
+      box-shadow: 0 6px 30px var(--glow-v);
+      transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary-grad:hover { transform: translateY(-2px); box-shadow: 0 10px 40px var(--glow-v); }
+    .btn-glass-outline {
+      padding: 13px 26px; border-radius: 50px;
+      background: var(--surface); border: 1px solid var(--border2); color: var(--text); font-size: 15px; font-weight: 500;
+      backdrop-filter: blur(12px); transition: all 0.25s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-glass-outline:hover { background: var(--surface2); border-color: rgba(124,58,237,0.5); transform: translateY(-1px); }
+
+    /* Hero stats */
+    .hero-stats { display: flex; gap: 32px; margin-top: 48px; }
+    .hstat strong { display: block; font-size: 26px; font-weight: 700; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hstat span { font-size: 12px; color: var(--muted); }
+
+    /* Hero visual — Clean static feature cards */
+    .hero-right { flex: 0 0 380px; position: relative; }
+    .hero-glass-box {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .hero-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+    }
+    .hero-feature-item .fi-ico { font-size: 24px; }
+    .hero-feature-item .fi-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .hero-feature-item .fi-desc { font-size: 11px; color: var(--muted); }
+
+    /* ─── SECTION TITLE ──────────────────────────────────── */
+    .section { padding: 60px 0; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .sec-title { font-size: 24px; font-weight: 700; }
+    .sec-link { font-size: 13px; color: #a78bfa; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+    .sec-link:hover { color: #c4b5fd; }
+
+    /* ─── PRODUCT GRID ───────────────────────────────────── */
+    .pgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+
+    /* ─── PRODUCT CARD (3D tilt glass) ───────────────────── */
+    .pcard {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden; cursor: pointer;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .pcard:hover { border-color: rgba(124,58,237,0.5); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.2), 0 0 40px var(--glow-v); }
+
+    .pcard-img { position: relative; height: 160px; background: rgba(255,255,255,0.03); overflow: hidden; }
+    .pcard-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .pcard:hover .pcard-img img { transform: scale(1.07); }
+    .pcard-emoji { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 58px; }
+    .pcard-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,15,0.7) 0%, transparent 60%); pointer-events: none; }
+    .pcard-cond { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .cn-liken { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .cn-exc   { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); }
+    .cn-good  { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .cn-fair  { background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid rgba(100,116,139,0.4); }
+    .cn-parts { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+    .pcard-heart { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s; }
+    .pcard-heart:hover { transform: scale(1.15); background: rgba(239,68,68,0.2); }
+    .pcard-body { padding: 12px 13px 14px; }
+    .pcard-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+    .pcard-price-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pcard-price { font-size: 17px; font-weight: 700; }
+    .pcard-orig { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .pcard-loc { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ─── BROWSE PAGE ────────────────────────────────────── */
+    .browse-section { padding: 24px 0 60px; }
+    .browse-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .browse-count { font-size: 14px; color: var(--muted); }
+    .filter-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .fsel { padding: 8px 14px; background: var(--surface); border: 1px solid var(--border2); border-radius: 50px; font-size: 13px; color: var(--text); outline: none; cursor: pointer; transition: border-color 0.2s; }
+    .fsel:focus { border-color: var(--violet); }
+
+    /* ─── PAGINATION ─────────────────────────────────────── */
+    .pg { display: flex; justify-content: center; gap: 6px; padding: 30px 0; }
+    .pg-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; }
+    .pg-btn:hover, .pg-btn.on { background: var(--grad-btn); color: #fff; border-color: transparent; box-shadow: 0 4px 16px var(--glow-v); }
+    .pg-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ─── ITEM DETAIL ────────────────────────────────────── */
+    .detail-section { padding: 24px 0 60px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 360px; gap: 28px; }
+    .d-img-main { border-radius: var(--radius-lg); overflow: hidden; height: 400px; display: flex; align-items: center; justify-content: center; font-size: 100px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 12px; }
+    .d-img-main img { width: 100%; height: 100%; object-fit: cover; }
+    .d-thumbs { display: flex; gap: 8px; }
+    .d-thumb { width: 70px; height: 70px; border-radius: 12px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: var(--surface); }
+    .d-thumb.on { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
+    .d-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .d-info-box { margin-top: 18px; border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+    .d-tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .d-tab { padding: 12px 18px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+    .d-tab.on { color: var(--text); border-bottom-color: var(--violet); }
+    .d-tab-c { display: none; padding: 18px 20px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+    .d-tab-c.on { display: block; }
+    .spec-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .spec-row:last-child { border: none; }
+    .spec-k { color: var(--muted); width: 110px; flex-shrink: 0; font-size: 13px; }
+    .spec-v { font-size: 13px; font-weight: 500; color: var(--text); }
+
+    /* Detail sidebar */
+    .d-side { display: flex; flex-direction: column; gap: 16px; }
+    .d-price-box { border-radius: var(--radius-lg); padding: 22px; background: var(--surface); border: 1px solid var(--border); }
+    .d-price { font-size: 32px; font-weight: 700; margin-bottom: 3px; }
+    .d-orig { font-size: 14px; color: var(--muted); text-decoration: line-through; margin-bottom: 12px; }
+    .d-title-det { font-size: 20px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+    .d-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .d-bdg { padding: 4px 12px; border-radius: 50px; font-size: 12px; font-weight: 500; background: rgba(124,58,237,0.15); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.3); }
+    .d-bdg.org { background: rgba(249,115,22,0.15); color: #fdba74; border-color: rgba(249,115,22,0.3); }
+    .d-bdg.grn { background: rgba(16,185,129,0.12); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+    .btn-msg { display: block; width: 100%; padding: 13px; border-radius: 50px; background: var(--grad-btn); color: #fff; font-size: 15px; font-weight: 700; text-align: center; transition: all 0.25s; margin-bottom: 10px; box-shadow: 0 4px 20px var(--glow-v); }
+    .btn-msg:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--glow-v); }
+    .btn-wl-det { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border-radius: 50px; background: var(--surface); border: 1px solid var(--border2); color: var(--text); font-size: 14px; font-weight: 600; transition: all 0.2s; cursor: pointer; }
+    .btn-wl-det:hover { border-color: #ec4899; color: #ec4899; background: rgba(236,72,153,0.08); }
+    .btn-wl-det.saved { border-color: #ec4899; color: #ec4899; background: rgba(236,72,153,0.1); }
+    .d-seller-box { border-radius: var(--radius-lg); padding: 18px; background: var(--surface); border: 1px solid var(--border); }
+    .d-seller-box h5 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 12px; }
+    .seller-row { display: flex; align-items: center; gap: 12px; }
+    .s-av { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #fff; background: var(--grad-btn); flex-shrink: 0; }
+    .s-nm { font-size: 14px; font-weight: 600; }
+    .s-lc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ─── FORMS ──────────────────────────────────────────── */
+    .fg { margin-bottom: 14px; }
+    .fg label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .fi {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 12px; font-size: 14px; color: var(--text); outline: none;
+      transition: all 0.2s;
+    }
+    .fi:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); background: rgba(124,58,237,0.05); }
+    .fi::placeholder { color: var(--muted); }
+    .fsel2 { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; font-size: 14px; color: var(--text); outline: none; cursor: pointer; transition: all 0.2s; }
+    .fsel2:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
+    .fta2 { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; color: var(--text); outline: none; resize: vertical; min-height: 100px; font-family: inherit; transition: all 0.2s; }
+    .fta2:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
+    .f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .f2 .full { grid-column: 1/-1; }
+    .err-b { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #fca5a5; margin-bottom: 12px; display: none; }
+    .err-b.show { display: block; }
+    .form-main-btn { width: 100%; padding: 13px; border-radius: 50px; background: var(--grad-btn); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 4px 20px var(--glow-v); transition: all 0.25s; }
+    .form-main-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px var(--glow-v); }
+    .form-main-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ─── SELL WIZARD ────────────────────────────────────── */
+    .sell-section { padding: 28px 0 60px; }
+    .sell-head h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+    .sell-head p { color: var(--muted); margin-bottom: 28px; font-size: 14px; }
+    .steps-bar { display: flex; align-items: center; margin-bottom: 32px; }
+    .step-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .step-item.on { color: #c4b5fd; }
+    .step-item.done { color: #6ee7b7; }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--surface); flex-shrink: 0; }
+    .step-item.on  .step-num { border-color: var(--violet); color: #c4b5fd; background: rgba(124,58,237,0.15); }
+    .step-item.done .step-num { border-color: var(--success); background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .step-ln { flex: 1; height: 2px; background: var(--border); margin: 0 10px; border-radius: 2px; }
+    .step-ln.done { background: var(--success); }
+    .sell-layout { display: grid; grid-template-columns: 1fr 260px; gap: 22px; }
+    .sell-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 26px; }
+    .fstep { display: none; }
+    .fstep.on { display: block; }
+    .fstep > h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+    .photo-drop { border: 2px dashed var(--border); border-radius: 16px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.25s; background: rgba(255,255,255,0.02); }
+    .photo-drop:hover { border-color: var(--violet); background: rgba(124,58,237,0.06); box-shadow: 0 0 30px var(--glow-v); }
+    .photo-drop .pd-icon { font-size: 36px; margin-bottom: 10px; }
+    .photo-drop h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .photo-drop p { font-size: 12px; color: var(--muted); }
+    .photo-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .ph-thumb { position: relative; width: 80px; height: 80px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .ph-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .ph-rm { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .step-btns { display: flex; gap: 10px; margin-top: 24px; }
+    .btn-next { padding: 12px 24px; border-radius: 50px; background: var(--grad-btn); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 4px 20px var(--glow-v); transition: all 0.2s; }
+    .btn-next:hover { transform: translateY(-1px); }
+    .btn-back { padding: 12px 24px; border-radius: 50px; background: var(--surface); border: 1px solid var(--border2); color: var(--text); font-size: 14px; font-weight: 500; transition: all 0.2s; }
+    .btn-back:hover { background: var(--surface2); }
+    .tip-box2 { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px; }
+    .tip-box2 h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 10px; }
+    .tip-box2 li { display: flex; gap: 6px; font-size: 12px; color: var(--muted); padding: 3px 0; }
+    .tip-box2 li::before { content: '→'; color: #a78bfa; font-weight: 700; flex-shrink: 0; }
+    .tip-highlight { background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2); border-radius: 12px; padding: 14px; margin-bottom: 20px; font-size: 13px; color: #c4b5fd; }
+
+    /* ─── MESSAGES ───────────────────────────────────────── */
+    .msgs-wrap { display: grid; grid-template-columns: 280px 1fr; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); margin: 20px 0 40px; min-height: calc(100vh - 200px); }
+    .conv-panel { border-right: 1px solid var(--border); background: var(--surface); overflow-y: auto; }
+    .conv-hd { padding: 16px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; }
+    .conv-item { display: flex; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+    .conv-item:hover { background: var(--surface2); }
+    .conv-item.on { background: rgba(124,58,237,0.12); }
+    .c-av2 { width: 40px; height: 40px; border-radius: 50%; background: var(--grad-btn); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .c-inf { flex: 1; min-width: 0; }
+    .c-nm { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .c-pv { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-tm { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .chat-panel { display: flex; flex-direction: column; background: var(--bg); }
+    .chat-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--surface); }
+    .chat-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
+    .bubble { max-width: 60%; padding: 10px 15px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
+    .bubble.me { background: var(--grad-btn); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 4px 16px var(--glow-v); }
+    .bubble.them { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .b-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .b-time.r { text-align: right; }
+    .chat-inp-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: var(--surface); }
+    .chat-inp { flex: 1; padding: 10px 16px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 50px; font-size: 13px; color: var(--text); outline: none; font-family: inherit; transition: all 0.2s; }
+    .chat-inp:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
+    .chat-send-btn { padding: 10px 20px; background: var(--grad-btn); color: #fff; border-radius: 50px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px var(--glow-v); transition: all 0.2s; }
+    .chat-send-btn:hover { transform: translateY(-1px); }
+    .no-conv { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); text-align: center; padding: 40px; }
+    .no-conv-ic { font-size: 48px; }
+
+    /* ─── PROFILE ────────────────────────────────────────── */
+    .prof-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 22px; padding: 24px 0 60px; }
+    .prof-sidebar { }
+    .prof-av-card { border-radius: var(--radius-xl); padding: 24px; text-align: center; background: var(--surface); border: 1px solid var(--border); margin-bottom: 14px; }
+    .prof-big-av { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #fff; background: var(--grad-btn); margin: 0 auto 12px; position: relative; }
+    .prof-big-av::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: var(--grad); z-index: -1; }
+    .prof-av-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+    .prof-av-card p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .prof-nums { display: flex; justify-content: center; gap: 24px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .pnum strong { display: block; font-size: 20px; font-weight: 700; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .pnum span { font-size: 11px; color: var(--muted); }
+    .prof-nav2 { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 8px; }
+    .pnav2-item { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.18s; width: 100%; text-align: left; }
+    .pnav2-item:hover, .pnav2-item.on { background: rgba(124,58,237,0.12); color: #c4b5fd; }
+    .prof-main-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; }
+    .ptab2 { display: none; }
+    .ptab2.on { display: block; }
+    .ptab2 > h3 { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
+
+    /* ─── ADMIN ──────────────────────────────────────────── */
+    .admin-section { padding: 24px 0 60px; }
+    .admin-section h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+    .admin-section > .wrap > p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; transition: border-color 0.2s; }
+    .stat-box:hover { border-color: rgba(124,58,237,0.4); }
+    .stat-box .sico { font-size: 24px; margin-bottom: 10px; }
+    .stat-box .snum { font-size: 30px; font-weight: 700; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-box .slbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .tbl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
+    .tbl-hd { padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; }
+    table th { padding: 10px 16px; font-size: 11px; font-weight: 600; color: var(--muted); text-align: left; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(255,255,255,0.02); }
+    table td { padding: 12px 16px; font-size: 13px; border-top: 1px solid var(--border); color: var(--text); }
+    .tg { display: inline-block; padding: 3px 9px; border-radius: 50px; font-size: 11px; font-weight: 600; }
+    .tg.active { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .tg.sold { background: rgba(239,68,68,0.12); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+    /* ─── EMPTY STATE ────────────────────────────────────── */
+    .empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty .ei { font-size: 52px; margin-bottom: 14px; }
+    .empty h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+
+    /* ─── SKELETON ───────────────────────────────────────── */
+    .skel { background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.04) 75%); background-size: 200% 100%; animation: shimmer 1.6s infinite; border-radius: 8px; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ─── TOAST ──────────────────────────────────────────── */
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 14px; font-size: 13px; font-weight: 500; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); max-width: 300px; box-shadow: var(--shadow-lg); backdrop-filter: blur(20px); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.def { background: rgba(30,30,60,0.95); border: 1px solid var(--border2); color: var(--text); }
+    .toast.ok { background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .toast.err { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    .footer { border-top: 1px solid var(--border); padding: 28px 0; margin-top: 20px; }
+    .foot-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .foot-logo { font-size: 20px; font-weight: 700; }
+    .foot-logo span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { font-size: 13px; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+    .foot-links a:hover { color: var(--text); }
+    .foot-copy { font-size: 12px; color: var(--muted); }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 1100px) { .pgrid { grid-template-columns: repeat(4,1fr); } }
+    @media (max-width: 900px)  {
+      .pgrid { grid-template-columns: repeat(3,1fr); }
+      .hero-inner { flex-direction: column; text-align: center; }
+      .hero-right { display: none; }
+      .hero-btns { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .sell-layout { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px)  {
+      .pgrid { grid-template-columns: repeat(2,1fr); }
+      .msgs-wrap { grid-template-columns: 1fr; }
+      .prof-wrap { grid-template-columns: 1fr; }
+      .f2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px)  {
+      .navbar { padding: 0 12px; gap: 10px; }
+      .hero { padding: 36px 0 50px; }
+      .hero-h1 { font-size: 30px; }
+    }
+  </style>
 </head>
 <body>
 
-<!-- NAVIGATION -->
-<nav class="navbar" id="navbar">
-  <div class="nav-inner">
-    <a href="#" class="logo" onclick="showPage('home')">
-      <span class="logo-icon">♻</span>
-      <span class="logo-text">Deal<strong>Kart</strong></span>
-    </a>
-    <div class="nav-search">
-      <input type="text" placeholder="Search items, brands, categories..." id="nav-search-input" oninput="liveSearch(this.value)">
-      <button class="search-btn" onclick="triggerSearch()">Search</button>
+<!-- ── AURORA + PARTICLES ─────────────────────────────────────────── -->
+<div id="aurora"></div>
+<canvas id="particles"></canvas>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-logo" onclick="goto('home')"><span>DealKart</span></div>
+
+  <div class="nav-search">
+    <input type="text" id="search-input" placeholder="Search products, brands, categories…"
+           onkeydown="if(event.key==='Enter') doSearch()">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+
+  <div class="nav-right">
+    <div class="nav-wl" onclick="goto('wishlist')" title="Wishlist">
+      ♡<span class="wl-dot" id="wl-dot"></span>
     </div>
-    <div class="nav-actions">
-      <button class="nav-btn" onclick="showPage('sell')"><span>+ Sell</span></button>
-      <button class="nav-icon" onclick="showPage('wishlist')" title="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
-      <button class="nav-icon" onclick="showPage('messages')" title="Messages" id="msg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span class="badge" id="msg-badge">3</span></button>
-      <a href="auth.html" class="nav-login-btn" title="Sign In / Sign Up">🔐 <span>Sign In</span></a>
-      <div class="avatar-wrap" id="avatar-wrap">
-        <div class="avatar-btn" onclick="toggleUserDropdown()" id="avatar-btn-el">
-          <img id="nav-avatar-img" src="https://api.dicebear.com/7.x/initials/svg?seed=User&backgroundColor=4f46e5" alt="Profile">
-        </div>
-        <div class="user-dropdown" id="user-dropdown">
-          <div class="ud-header">
-            <img id="ud-avatar" src="https://api.dicebear.com/7.x/initials/svg?seed=User&backgroundColor=4f46e5" alt="">
-            <div>
-              <div class="ud-name" id="ud-name">User</div>
-              <div class="ud-email" id="ud-email"></div>
-            </div>
+
+    <!-- Logged out -->
+    <div id="auth-btns" style="display:flex;gap:8px">
+      <a href="/auth.html" class="btn-login">Login</a>
+      <a href="/auth.html?mode=signup" class="btn-signup">Sign Up</a>
+    </div>
+
+    <!-- Logged in -->
+    <div id="user-sec" style="display:none;align-items:center;gap:10px">
+      <button class="btn-sell" onclick="goto('sell')">+ Sell</button>
+      <div class="u-menu">
+        <div class="u-av" id="u-av" onclick="toggleDD()">?</div>
+        <div class="u-dd glass2" id="u-dd">
+          <div class="u-dd-head">
+            <strong id="dd-nm">—</strong>
+            <span id="dd-em"></span>
           </div>
-          <div class="ud-divider"></div>
-          <button class="ud-item" onclick="closeUserDropdown();showPage('profile')">👤 My Profile</button>
-          <button class="ud-item" onclick="closeUserDropdown();showPage('sell')">📦 Sell an Item</button>
-          <button class="ud-item" onclick="closeUserDropdown();showPage('dashboard')">📊 Analytics</button>
-          <button class="ud-item" onclick="closeUserDropdown();showPage('wishlist')">❤️ Wishlist</button>
-          <div class="ud-divider"></div>
-          <button class="ud-item ud-logout" onclick="logoutUser()">🚪 Log Out</button>
+          <button class="u-dd-item" onclick="goto('profile');closeDD()">👤 My Profile</button>
+          <button class="u-dd-item" onclick="goto('messages');closeDD()">💬 Messages</button>
+          <button class="u-dd-item" onclick="goto('wishlist');closeDD()">♡ Wishlist</button>
+          <div class="u-dd-sep"></div>
+          <button class="u-dd-item red" onclick="doLogout();closeDD()">🚪 Logout</button>
         </div>
       </div>
     </div>
-    <button class="hamburger" onclick="toggleMenu()" id="hamburger">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <div class="mobile-menu" id="mobile-menu">
-    <a href="#" onclick="showPage('home');toggleMenu()">Home</a>
-    <a href="#" onclick="showPage('browse');toggleMenu()">Browse</a>
-    <a href="#" onclick="showPage('sell');toggleMenu()">Sell Item</a>
-    <a href="#" onclick="showPage('messages');toggleMenu()">Messages</a>
-    <a href="#" onclick="showPage('profile');toggleMenu()">My Profile</a>
-    <a href="#" onclick="showPage('dashboard');toggleMenu()">Dashboard</a>
-    <a href="auth.html" id="mobile-signin-link" style="color:var(--primary);font-weight:700">🔐 Sign In / Sign Up</a>
-    <a href="#" id="mobile-logout-link" onclick="logoutUser()" style="color:var(--danger);font-weight:700;display:none">🚪 Log Out</a>
   </div>
 </nav>
 
-<!-- PAGE: HOME -->
-<div class="page active" id="page-home">
-
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-bg">
-      <div class="hero-blob blob1"></div>
-      <div class="hero-blob blob2"></div>
-      <div class="hero-blob blob3"></div>
-      <div class="floating-items">
-        <div class="float-item fi1">📱</div>
-        <div class="float-item fi2">🎸</div>
-        <div class="float-item fi3">👟</div>
-        <div class="float-item fi4">📚</div>
-        <div class="float-item fi5">🎮</div>
-        <div class="float-item fi6">🚲</div>
-        <div class="float-item fi7">💻</div>
-        <div class="float-item fi8">🎒</div>
-      </div>
-    </div>
-    <div class="hero-content">
-      <div class="hero-tag">🌱 Sustainable Marketplace</div>
-      <h1 class="hero-title">Give Items a<br><span class="gradient-text">Second Life</span></h1>
-      <p class="hero-sub">Buy & sell pre-loved items from trusted sellers near you. Save money, reduce waste, earn cash.</p>
-      <div class="hero-search">
-        <div class="hs-inner">
-          <select id="hs-category">
-            <option value="">All Categories</option>
-            <option>Electronics</option>
-            <option>Fashion</option>
-            <option>Home & Garden</option>
-            <option>Sports</option>
-            <option>Books</option>
-            <option>Vehicles</option>
-            <option>Toys</option>
-            <option>Music</option>
-          </select>
-          <input type="text" placeholder="What are you looking for?" id="hs-query">
-          <button onclick="heroSearch()">Find Items →</button>
-        </div>
-      </div>
-      <div class="hero-stats">
-        <div class="hstat"><strong id="counter1">0</strong><span>Items Listed</span></div>
-        <div class="hstat-div"></div>
-        <div class="hstat"><strong id="counter2">0</strong><span>Happy Users</span></div>
-        <div class="hstat-div"></div>
-        <div class="hstat"><strong id="counter3">0</strong><span>kg CO₂ Saved</span></div>
-      </div>
-    </div>
-    <div class="hero-3d">
-      <div class="card-3d" id="hero3d">
-        <div class="card-3d-inner">
-          <div class="c3d-img">
-            <img src="https://loremflickr.com/640/480/iphone,smartphone?lock=10" alt="iPhone 13 Pro" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-            <div class="c3d-emoji" style="display:none">📱</div>
-          </div>
-          <div class="c3d-info">
-            <h4>iPhone 13 Pro</h4>
-            <p>Like New • 256GB</p>
-            <div class="c3d-price">₹42,000</div>
-          </div>
-          <div class="c3d-badge">Verified Seller ✓</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CATEGORIES -->
-  <section class="section categories-section">
-    <div class="container">
-      <div class="section-header">
-        <h2>Browse Categories</h2>
-        <a href="#" onclick="showPage('browse')" class="see-all">See all →</a>
-      </div>
-      <div class="categories-grid">
-        <div class="cat-card" onclick="browseCategory('Electronics')">
-          <div class="cat-icon">📱</div>
-          <span>Electronics</span>
-          <small>12,450 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Fashion')">
-          <div class="cat-icon">👗</div>
-          <span>Fashion</span>
-          <small>8,320 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Home & Garden')">
-          <div class="cat-icon">🏡</div>
-          <span>Home & Garden</span>
-          <small>5,670 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Sports')">
-          <div class="cat-icon">⚽</div>
-          <span>Sports</span>
-          <small>3,210 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Books')">
-          <div class="cat-icon">📚</div>
-          <span>Books</span>
-          <small>9,870 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Vehicles')">
-          <div class="cat-icon">🚗</div>
-          <span>Vehicles</span>
-          <small>1,540 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Toys')">
-          <div class="cat-icon">🎮</div>
-          <span>Toys & Games</span>
-          <small>4,320 items</small>
-        </div>
-        <div class="cat-card" onclick="browseCategory('Music')">
-          <div class="cat-icon">🎸</div>
-          <span>Music</span>
-          <small>2,180 items</small>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURED LISTINGS -->
-  <section class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2>Featured Listings</h2>
-        <div class="filter-tabs" id="home-filter-tabs">
-          <button class="ftab active" onclick="filterFeatured('all',this)">All</button>
-          <button class="ftab" onclick="filterFeatured('Electronics',this)">Electronics</button>
-          <button class="ftab" onclick="filterFeatured('Fashion',this)">Fashion</button>
-          <button class="ftab" onclick="filterFeatured('Sports',this)">Sports</button>
-        </div>
-      </div>
-      <div class="items-grid" id="featured-grid"></div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="section how-section">
-    <div class="container">
-      <div class="section-header center">
-        <h2>How DealKart Works</h2>
-        <p>Simple, safe, and sustainable</p>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-num">01</div>
-          <div class="step-icon">📸</div>
-          <h3>List Your Item</h3>
-          <p>Upload photos, set your price, and describe your item in minutes.</p>
-        </div>
-        <div class="step-arrow">→</div>
-        <div class="step-card">
-          <div class="step-num">02</div>
-          <div class="step-icon">💬</div>
-          <h3>Chat & Negotiate</h3>
-          <p>Message buyers directly. Accept offers or counter with a better price.</p>
-        </div>
-        <div class="step-arrow">→</div>
-        <div class="step-card">
-          <div class="step-num">03</div>
-          <div class="step-icon">🔒</div>
-          <h3>Secure Payment</h3>
-          <p>Payment held in escrow until buyer confirms receipt. 100% protected.</p>
-        </div>
-        <div class="step-arrow">→</div>
-        <div class="step-card">
-          <div class="step-num">04</div>
-          <div class="step-icon">⭐</div>
-          <h3>Rate & Review</h3>
-          <p>Build your reputation. Great sellers get verified badges.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CARBON IMPACT -->
-  <section class="section carbon-section">
-    <div class="container">
-      <div class="carbon-inner">
-        <div class="carbon-text">
-          <div class="eco-tag">🌍 Environmental Impact</div>
-          <h2>Together, We're Making a Difference</h2>
-          <p>Every second-hand purchase saves CO₂ compared to buying new. Our community has collectively saved over 2 million kg of carbon emissions.</p>
-          <div class="carbon-stats">
-            <div class="cs-item">
-              <span class="cs-num">2.1M kg</span>
-              <span class="cs-label">CO₂ Saved</span>
-            </div>
-            <div class="cs-item">
-              <span class="cs-num">145K</span>
-              <span class="cs-label">Items Reused</span>
-            </div>
-            <div class="cs-item">
-              <span class="cs-num">₹89Cr</span>
-              <span class="cs-label">Community Saved</span>
-            </div>
-          </div>
-        </div>
-        <div class="carbon-visual">
-          <div class="earth-anim">
-            <div class="earth">🌍</div>
-            <div class="orbit o1"><div class="orbiting-item">♻️</div></div>
-            <div class="orbit o2"><div class="orbiting-item">🌱</div></div>
-            <div class="orbit o3"><div class="orbiting-item">💚</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- RECENT ACTIVITY TICKER -->
-  <section class="ticker-section">
-    <div class="ticker-label">🔴 Live</div>
-    <div class="ticker-track">
-      <div class="ticker-content" id="ticker-content"></div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="logo"><span class="logo-icon">♻</span><span class="logo-text">Deal<strong>Kart</strong></span></div>
-          <p>The sustainable marketplace for pre-loved items. Buy smart, sell easy, live green.</p>
-          <div class="social-links">
-            <a href="#" class="social-btn">📘 Facebook</a>
-            <a href="#" class="social-btn">📷 Instagram</a>
-            <a href="#" class="social-btn">🐦 Twitter</a>
-          </div>
-        </div>
-        <div class="footer-links">
-          <h4>Buy</h4>
-          <a href="#" onclick="showPage('browse')">Browse All</a>
-          <a href="#">How to Buy</a>
-          <a href="#">Buyer Protection</a>
-          <a href="#">Return Policy</a>
-        </div>
-        <div class="footer-links">
-          <h4>Sell</h4>
-          <a href="#" onclick="showPage('sell')">List an Item</a>
-          <a href="#">Seller Guide</a>
-          <a href="#">Fees & Pricing</a>
-          <a href="#">Verified Seller</a>
-        </div>
-        <div class="footer-links">
-          <h4>Support</h4>
-          <a href="#">Help Center</a>
-          <a href="#" onclick="showPage('dispute')">Dispute Resolution</a>
-          <a href="#">Contact Us</a>
-          <a href="#">Trust & Safety</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2025 DealKart. Made with 💚 for a sustainable future.</p>
-        <div class="footer-badges">
-          <span class="fbadge">🔒 Secure Payments</span>
-          <span class="fbadge">✅ Buyer Protection</span>
-          <span class="fbadge">🌱 Carbon Neutral</span>
-        </div>
-      </div>
-    </div>
-  </footer>
+<!-- ── CATEGORY BAR ────────────────────────────────────────────────── -->
+<div class="cat-bar">
+  <div class="cat-list">
+    <div class="cat-pill on" onclick="pickCat(this,'')">🏠 All</div>
+    <div class="cat-pill" onclick="pickCat(this,'Electronics')">📱 Electronics</div>
+    <div class="cat-pill" onclick="pickCat(this,'Furniture')">🪑 Furniture</div>
+    <div class="cat-pill" onclick="pickCat(this,'Books')">📚 Books</div>
+    <div class="cat-pill" onclick="pickCat(this,'Clothing')">👗 Clothing</div>
+    <div class="cat-pill" onclick="pickCat(this,'Vehicles')">🚗 Vehicles</div>
+    <div class="cat-pill" onclick="pickCat(this,'Appliances')">🧺 Appliances</div>
+    <div class="cat-pill" onclick="pickCat(this,'Sports')">⚽ Sports</div>
+    <div class="cat-pill" onclick="pickCat(this,'Music')">🎸 Music</div>
+    <div class="cat-pill" onclick="pickCat(this,'Toys')">🎮 Toys</div>
+    <div class="cat-pill" onclick="pickCat(this,'Other')">📦 Other</div>
+  </div>
 </div>
 
-<!-- PAGE: BROWSE -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════════════════════════════ -->
+<div class="page on" id="page-home">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-left">
+        <div class="hero-eyebrow">🚀 India's Premium Resale Market</div>
+        <h1 class="hero-h1">
+          The Future of<br>
+          <span class="gradient-text">Second-Hand</span><br>
+          Commerce is Here
+        </h1>
+        <p class="hero-sub">Buy and sell pre-loved items at unbeatable prices. Every item has a story — let yours find a new home.</p>
+        <div class="hero-btns">
+          <button class="btn-primary-grad" onclick="goto('browse')">✦ Explore Listings</button>
+          <button class="btn-glass-outline" onclick="goto('sell')">+ Sell Your Item</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><strong id="stat-count">50K+</strong><span>Listings</span></div>
+          <div class="hstat"><strong>20K+</strong><span>Happy Sellers</span></div>
+          <div class="hstat"><strong>100+</strong><span>Cities</span></div>
+        </div>
+      </div>
+
+      <!-- Clean Static Feature Showcase -->
+      <div class="hero-right">
+        <div class="hero-glass-box">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px;color:var(--text)">✦ Why Choose DealKart?</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Built with modern Node.js, Express &amp; MongoDB</div>
+
+          <div class="hero-feature-item">
+            <span class="fi-ico">🛡️</span>
+            <div>
+              <div class="fi-title">Verified Users &amp; Items</div>
+              <div class="fi-desc">Peer-to-peer authenticated listings</div>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <span class="fi-ico">💬</span>
+            <div>
+              <div class="fi-title">Direct Messaging</div>
+              <div class="fi-desc">Negotiate &amp; chat safely inside app</div>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <span class="fi-ico">⚡</span>
+            <div>
+              <div class="fi-title">Instant Search &amp; Filters</div>
+              <div class="fi-desc">Fast query by category &amp; condition</div>
+            </div>
+          </div>
+
+          <div class="hero-feature-item">
+            <span class="fi-ico">📊</span>
+            <div>
+              <div class="fi-title">Real-Time Admin Dashboard</div>
+              <div class="fi-desc">Live collection metrics from MongoDB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listings section -->
+  <div class="section wrap">
+    <div class="sec-head">
+      <div class="sec-title" id="home-title">✦ Fresh Listings</div>
+      <span class="sec-link" onclick="goto('browse')">View all →</span>
+    </div>
+    <div class="pgrid" id="home-grid"></div>
+    <div class="pg" id="home-pg"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     BROWSE PAGE
+════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-browse">
-  <div class="browse-layout">
-    <!-- Sidebar Filters -->
-    <aside class="filter-sidebar" id="filter-sidebar">
-      <div class="sidebar-header">
-        <h3>Filters</h3>
-        <button onclick="clearFilters()" class="clear-btn">Clear All</button>
-      </div>
-      <div class="filter-group">
-        <label>Category</label>
-        <select id="f-category" onchange="applyFilters()">
-          <option value="">All Categories</option>
-          <option>Electronics</option>
-          <option>Fashion</option>
-          <option>Home & Garden</option>
-          <option>Sports</option>
-          <option>Books</option>
-          <option>Vehicles</option>
-          <option>Toys</option>
-          <option>Music</option>
+  <div class="wrap browse-section">
+    <div class="browse-bar">
+      <div class="browse-count" id="browse-count">Loading...</div>
+      <div class="filter-row">
+        <select class="fsel" id="f-cond" onchange="loadBrowse(1)">
+          <option value="">All Conditions</option>
+          <option>Like New</option><option>Excellent</option>
+          <option>Good</option><option>Fair</option><option>For Parts</option>
+        </select>
+        <select class="fsel" id="f-sort" onchange="loadBrowse(1)">
+          <option value="">Most Recent</option>
+          <option value="price_asc">Price: Low → High</option>
+          <option value="price_desc">Price: High → Low</option>
         </select>
       </div>
-      <div class="filter-group">
-        <label>Price Range</label>
-        <div class="price-range">
-          <input type="number" id="f-price-min" placeholder="Min ₹" onchange="applyFilters()">
-          <span>—</span>
-          <input type="number" id="f-price-max" placeholder="Max ₹" onchange="applyFilters()">
-        </div>
-      </div>
-      <div class="filter-group">
-        <label>Condition</label>
-        <div class="check-group" id="f-condition">
-          <label><input type="checkbox" value="Like New" onchange="applyFilters()"> Like New</label>
-          <label><input type="checkbox" value="Excellent" onchange="applyFilters()"> Excellent</label>
-          <label><input type="checkbox" value="Good" onchange="applyFilters()"> Good</label>
-          <label><input type="checkbox" value="Fair" onchange="applyFilters()"> Fair</label>
-        </div>
-      </div>
-      <div class="filter-group">
-        <label>Location</label>
-        <input type="text" id="f-location" placeholder="City or PIN code" onchange="applyFilters()">
-      </div>
-      <div class="filter-group">
-        <label>Seller Type</label>
-        <div class="check-group">
-          <label><input type="checkbox" id="f-verified" onchange="applyFilters()"> ✅ Verified Only</label>
-          <label><input type="checkbox" id="f-local" onchange="applyFilters()"> 📍 Local Pickup</label>
-        </div>
-      </div>
-      <div class="filter-group">
-        <label>Sort By</label>
-        <select id="f-sort" onchange="applyFilters()">
-          <option value="recent">Most Recent</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="popular">Most Popular</option>
-        </select>
-      </div>
-    </aside>
-    <!-- Results -->
-    <main class="browse-main">
-      <div class="browse-header">
-        <div class="browse-title">
-          <h2 id="browse-heading">All Items</h2>
-          <span id="result-count" class="result-count">Loading...</span>
-        </div>
-        <div class="view-toggle">
-          <button class="vbtn active" onclick="setView('grid',this)" title="Grid view">⊞</button>
-          <button class="vbtn" onclick="setView('list',this)" title="List view">☰</button>
-          <button class="filter-toggle-btn" onclick="toggleSidebar()">⚙ Filters</button>
-        </div>
-      </div>
-      <div class="items-grid" id="browse-grid"></div>
-      <div class="pagination" id="pagination">
-        <button onclick="prevPage()" id="prev-btn">← Prev</button>
-        <span id="page-info">Page 1 of 5</span>
-        <button onclick="nextPage()" id="next-btn">Next →</button>
-      </div>
-    </main>
+    </div>
+    <div class="pgrid" id="browse-grid"></div>
+    <div class="pg" id="browse-pg"></div>
   </div>
 </div>
 
-<!-- PAGE: ITEM DETAIL -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     ITEM DETAIL PAGE
+════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-item">
-  <div class="container">
-    <button class="back-btn" onclick="history.back(); goBack()">← Back</button>
-    <div class="item-detail-layout" id="item-detail-content"></div>
+  <div class="wrap detail-section">
+    <button onclick="history.back()" style="font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:5px;">← Back</button>
+    <div class="detail-grid">
+      <div>
+        <div class="d-img-main" id="d-main">📦</div>
+        <div class="d-thumbs" id="d-thumbs"></div>
+        <div class="d-info-box">
+          <div class="d-tabs">
+            <div class="d-tab on" onclick="dtab(this,'ddesc')">Description</div>
+            <div class="d-tab" onclick="dtab(this,'dspecs')">Specs</div>
+            <div class="d-tab" onclick="dtab(this,'dsafety')">Safety</div>
+          </div>
+          <div class="d-tab-c on" id="ddesc">Loading…</div>
+          <div class="d-tab-c" id="dspecs"></div>
+          <div class="d-tab-c" id="dsafety">
+            <p style="margin-bottom:9px;">🔒 <strong style="color:var(--text)">Meet in public</strong> — café, mall, or police parking.</p>
+            <p style="margin-bottom:9px;">💬 <strong style="color:var(--text)">Use DealKart chat</strong> — don't share personal numbers first.</p>
+            <p style="margin-bottom:9px;">🧾 <strong style="color:var(--text)">Inspect before paying</strong> — test electronics thoroughly.</p>
+            <p>❌ <strong style="color:var(--text)">Never pay online</strong> before you physically receive the item.</p>
+          </div>
+        </div>
+      </div>
+      <div class="d-side">
+        <div class="d-price-box" id="d-price-box">Loading…</div>
+        <div class="d-seller-box" id="d-seller-box"></div>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- PAGE: SELL -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     SELL PAGE
+════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-sell">
-  <div class="container">
-    <div class="sell-header">
-      <h1>List Your Item</h1>
-      <p>It takes less than 2 minutes to list. Join 50,000+ sellers on DealKart.</p>
+  <div class="wrap sell-section">
+    <div class="sell-head">
+      <h1>Sell Your Item <span class="gradient-text">Free</span></h1>
+      <p>List in under 2 minutes — reach thousands of buyers near you.</p>
+    </div>
+    <div class="steps-bar">
+      <div class="step-item on" id="si1"><span class="step-num">1</span>Photos</div>
+      <div class="step-ln" id="sl1"></div>
+      <div class="step-item" id="si2"><span class="step-num">2</span>Details</div>
+      <div class="step-ln" id="sl2"></div>
+      <div class="step-item" id="si3"><span class="step-num">3</span>Publish</div>
     </div>
     <div class="sell-layout">
-      <div class="sell-form-wrap">
-        <div class="form-progress">
-          <div class="prog-step active" id="ps1">1 Photos</div>
-          <div class="prog-line"></div>
-          <div class="prog-step" id="ps2">2 Details</div>
-          <div class="prog-line"></div>
-          <div class="prog-step" id="ps3">3 Pricing</div>
-          <div class="prog-line"></div>
-          <div class="prog-step" id="ps4">4 Publish</div>
-        </div>
-
+      <div class="sell-card">
         <!-- Step 1: Photos -->
-        <div class="form-step active" id="step1">
-          <h3>Add Photos</h3>
-          <p class="step-hint">First photo will be your cover. Up to 10 photos allowed.</p>
-          <div class="photo-upload-zone" id="photo-zone" onclick="document.getElementById('photo-input').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault()">
-            <div class="puz-content" id="puz-content">
-              <div class="upload-icon">📸</div>
-              <h4>Drag & drop photos here</h4>
-              <p>or click to browse files</p>
-              <small>JPG, PNG up to 10MB each</small>
-            </div>
-            <div class="photo-previews" id="photo-previews"></div>
+        <div class="fstep on" id="fs1">
+          <h3>📸 Upload Photos</h3>
+          <div class="photo-drop" onclick="document.getElementById('ph-in').click()"
+               ondragover="event.preventDefault()" ondrop="onDrop(event)">
+            <div class="pd-icon">🖼️</div>
+            <h4>Drag &amp; drop your photos here</h4>
+            <p>or click to browse · max 5 · JPG / PNG</p>
           </div>
-          <input type="file" id="photo-input" multiple accept="image/*" onchange="handlePhotoUpload(event)" style="display:none">
-          <button class="btn-primary btn-full" onclick="goStep(2)">Next: Item Details →</button>
+          <input type="file" id="ph-in" multiple accept="image/*" style="display:none" onchange="onPhotoSel(event)">
+          <div class="photo-row" id="photo-row"></div>
+          <div class="step-btns">
+            <button class="btn-next" onclick="sellStep(2)">Next: Add Details →</button>
+          </div>
         </div>
-
         <!-- Step 2: Details -->
-        <div class="form-step" id="step2">
-          <h3>Item Details</h3>
-          <div class="form-grid">
-            <div class="form-field full">
-              <label>Item Title *</label>
-              <input type="text" id="item-title" placeholder="e.g., iPhone 13 Pro 256GB Space Grey" maxlength="100">
-              <small id="title-count">0/100</small>
+        <div class="fstep" id="fs2">
+          <h3>📝 Item Details</h3>
+          <div class="err-b" id="sell-e2"></div>
+          <div class="fg full"><label>Title *</label><input type="text" class="fi" id="s-title" placeholder="e.g. iPhone 13 Pro 128GB" maxlength="80"></div>
+          <div class="f2">
+            <div class="fg"><label>Category *</label>
+              <select class="fsel2" id="s-cat"><option value="">Select</option>
+              <option>Electronics</option><option>Furniture</option><option>Books</option>
+              <option>Clothing</option><option>Vehicles</option><option>Appliances</option>
+              <option>Sports</option><option>Music</option><option>Toys</option><option>Other</option></select>
             </div>
-            <div class="form-field">
-              <label>Category *</label>
-              <select id="item-category">
-                <option value="">Select Category</option>
-                <option>Electronics</option>
-                <option>Fashion</option>
-                <option>Home & Garden</option>
-                <option>Sports</option>
-                <option>Books</option>
-                <option>Vehicles</option>
-                <option>Toys</option>
-                <option>Music</option>
-              </select>
+            <div class="fg"><label>Condition *</label>
+              <select class="fsel2" id="s-cond"><option value="">Select</option>
+              <option>Like New</option><option>Excellent</option><option>Good</option>
+              <option>Fair</option><option>For Parts</option></select>
             </div>
-            <div class="form-field">
-              <label>Condition *</label>
-              <select id="item-condition">
-                <option value="">Select Condition</option>
-                <option value="Like New">Like New — Barely used, no marks</option>
-                <option value="Excellent">Excellent — Light use, minor signs</option>
-                <option value="Good">Good — Works perfectly, visible use</option>
-                <option value="Fair">Fair — Functional, noticeable wear</option>
-                <option value="For Parts">For Parts — May not work fully</option>
-              </select>
-            </div>
-            <div class="form-field full">
-              <label>Description *</label>
-              <textarea id="item-desc" rows="5" placeholder="Describe your item honestly. Include brand, model, age, any issues, accessories included..."></textarea>
-            </div>
-            <div class="form-field">
-              <label>Brand / Make</label>
-              <input type="text" id="item-brand" placeholder="e.g., Apple, Samsung, Nike">
-            </div>
-            <div class="form-field">
-              <label>Model / Size</label>
-              <input type="text" id="item-model" placeholder="e.g., 13 Pro, XL, 2020">
-            </div>
-            <div class="form-field">
-              <label>Location *</label>
-              <input type="text" id="item-location" placeholder="City, State">
-            </div>
-            <div class="form-field">
-              <label>Pickup Method</label>
-              <select id="item-pickup">
-                <option>Delivery + Local Pickup</option>
-                <option>Delivery Only</option>
-                <option>Local Pickup Only</option>
-              </select>
-            </div>
+            <div class="fg"><label>Location *</label><input type="text" class="fi" id="s-loc" placeholder="e.g. Mumbai, MH"></div>
+            <div class="fg"><label>Brand <span style="font-weight:400;text-transform:none">(opt.)</span></label><input type="text" class="fi" id="s-brand" placeholder="Apple, Samsung…"></div>
+            <div class="fg full"><label>Description *</label><textarea class="fta2" id="s-desc" placeholder="What's included? Any damage? Why selling?"></textarea></div>
           </div>
           <div class="step-btns">
-            <button class="btn-outline" onclick="goStep(1)">← Back</button>
-            <button class="btn-primary" onclick="goStep(3)">Next: Pricing →</button>
+            <button class="btn-back" onclick="sellStep(1)">← Back</button>
+            <button class="btn-next" onclick="sellStep(3)">Next: Set Price →</button>
           </div>
         </div>
-
-        <!-- Step 3: Pricing -->
-        <div class="form-step" id="step3">
-          <h3>Set Your Price</h3>
-          <div class="form-grid">
-            <div class="form-field">
-              <label>Asking Price (₹) *</label>
-              <input type="number" id="item-price" placeholder="0" oninput="updatePricingCalc()">
-            </div>
-            <div class="form-field">
-              <label>Lowest Acceptable (₹)</label>
-              <input type="number" id="item-min-price" placeholder="Leave blank to show asking price only" oninput="updatePricingCalc()">
-            </div>
-            <div class="form-field full">
-              <label>Accept Offers?</label>
-              <div class="toggle-row">
-                <label class="toggle">
-                  <input type="checkbox" id="item-offers" checked>
-                  <span class="toggle-slider"></span>
-                </label>
-                <span>Allow buyers to make offers</span>
-              </div>
-            </div>
+        <!-- Step 3: Price -->
+        <div class="fstep" id="fs3">
+          <h3>💰 Price &amp; Publish</h3>
+          <div class="err-b" id="sell-e3"></div>
+          <div class="f2">
+            <div class="fg"><label>Your Price (₹) *</label><input type="number" class="fi" id="s-price" placeholder="0" min="0"></div>
+            <div class="fg"><label>Original Price (₹) <span style="font-weight:400;text-transform:none">(opt.)</span></label><input type="number" class="fi" id="s-orig" placeholder="MRP"></div>
           </div>
-          <div class="pricing-calc" id="pricing-calc">
-            <h4>Estimated Earnings</h4>
-            <div class="calc-row"><span>Listing Price</span><span id="calc-price">₹0</span></div>
-            <div class="calc-row muted"><span>DealKart Fee (5%)</span><span id="calc-fee">-₹0</span></div>
-            <div class="calc-row muted"><span>Payment Processing (2%)</span><span id="calc-payment">-₹0</span></div>
-            <div class="calc-row total"><span>You Receive</span><span id="calc-total">₹0</span></div>
-          </div>
-          <div class="carbon-estimate" id="carbon-est">
-            <div class="ce-icon">🌱</div>
-            <div class="ce-text">
-              <strong>Carbon Impact</strong>
-              <p>By selling this item, you're saving approximately <span id="co2-estimate">—</span> kg of CO₂ vs buying new.</p>
-            </div>
-          </div>
+          <div class="tip-highlight">✦ Items priced 20–30% below MRP sell <strong>3× faster</strong>. Listing is 100% free!</div>
           <div class="step-btns">
-            <button class="btn-outline" onclick="goStep(2)">← Back</button>
-            <button class="btn-primary" onclick="goStep(4)">Preview Listing →</button>
-          </div>
-        </div>
-
-        <!-- Step 4: Preview + Publish -->
-        <div class="form-step" id="step4">
-          <h3>Preview & Publish</h3>
-          <div id="listing-preview"></div>
-          <div class="publish-options">
-            <label class="toggle-row">
-              <label class="toggle"><input type="checkbox" id="boost-listing"><span class="toggle-slider"></span></label>
-              <div><strong>Boost this listing</strong><small>Get 5× more views for ₹99</small></div>
-            </label>
-          </div>
-          <div class="step-btns">
-            <button class="btn-outline" onclick="goStep(3)">← Back</button>
-            <button class="btn-primary" onclick="publishListing()">🚀 Publish Listing</button>
+            <button class="btn-back" onclick="sellStep(2)">← Back</button>
+            <button class="btn-next" id="pub-btn" onclick="publishListing()">🚀 Publish Now</button>
           </div>
         </div>
       </div>
-      <div class="sell-tips">
-        <div class="tips-card">
-          <h4>💡 Selling Tips</h4>
-          <ul>
-            <li>Use natural lighting for photos</li>
-            <li>Show all angles and any defects</li>
-            <li>Write a detailed, honest description</li>
-            <li>Price 20-30% below retail for quick sales</li>
-            <li>Respond to messages within 1 hour</li>
-          </ul>
-        </div>
-        <div class="tips-card">
-          <h4>🛡️ Seller Protection</h4>
-          <p>DealKart holds payment in escrow. You're paid instantly after buyer confirms delivery. Disputes are resolved by our team within 48 hours.</p>
-        </div>
+      <!-- Tips sidebar -->
+      <div id="sell-tips">
+        <div class="tip-box2"><h4>📸 Photo Tips</h4><ul>
+          <li>Natural daylight only</li><li>Show all angles</li>
+          <li>Photograph defects honestly</li><li>Clean before shooting</li>
+        </ul></div>
+        <div class="tip-box2"><h4>💰 Pricing Tips</h4><ul>
+          <li>Check similar listings first</li><li>20–30% below retail = fast sale</li><li>Room for negotiation</li>
+        </ul></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- PAGE: MESSAGES -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     MESSAGES PAGE
+════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-messages">
-  <div class="messages-layout">
-    <div class="conversations-panel" id="conversations-panel">
-      <div class="conv-header">
-        <h3>Messages</h3>
-        <span class="unread-count">3 unread</span>
+  <div class="wrap">
+    <div class="msgs-wrap">
+      <div class="conv-panel">
+        <div class="conv-hd">💬 Messages</div>
+        <div id="conv-list"><div style="padding:30px;text-align:center;color:var(--muted);font-size:13px">Loading…</div></div>
       </div>
-      <div class="conv-search">
-        <input type="text" placeholder="Search conversations..." oninput="searchConvs(this.value)">
-      </div>
-      <div class="conv-list" id="conv-list"></div>
-    </div>
-    <div class="chat-panel" id="chat-panel">
-      <div class="chat-placeholder" id="chat-placeholder">
-        <div class="cp-icon">💬</div>
-        <h3>Select a conversation</h3>
-        <p>Choose from your messages on the left to start chatting</p>
-      </div>
-      <div class="chat-active" id="chat-active" style="display:none">
-        <div class="chat-header" id="chat-header"></div>
-        <div class="chat-messages" id="chat-messages"></div>
-        <div class="offer-bar" id="offer-bar" style="display:none">
-          <div class="ob-item">
-            <label>Make an Offer (₹)</label>
-            <input type="number" id="offer-amount" placeholder="Enter amount">
-            <button onclick="sendOffer()">Send Offer</button>
-          </div>
+      <div class="chat-panel" id="chat-panel">
+        <div class="no-conv" id="no-conv">
+          <div class="no-conv-ic">💬</div>
+          <p style="font-size:15px;font-weight:600;color:var(--text)">No chat selected</p>
+          <p>Pick a conversation from the left panel</p>
         </div>
-        <div class="chat-input">
-          <button class="attach-btn" title="Attach photo">📎</button>
-          <input type="text" id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()">
-          <button class="offer-toggle-btn" onclick="toggleOfferBar()">💰 Offer</button>
-          <button class="send-btn" onclick="sendMessage()">Send</button>
+        <div id="active-chat" style="display:none;flex-direction:column;flex:1">
+          <div class="chat-hdr" id="chat-hdr"></div>
+          <div class="chat-msgs" id="chat-msgs"></div>
+          <div class="chat-inp-row">
+            <input type="text" class="chat-inp" id="chat-in" placeholder="Type your message…" onkeydown="if(event.key==='Enter')sendMsg()">
+            <button class="chat-send-btn" onclick="sendMsg()">Send</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- PAGE: PROFILE -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     PROFILE PAGE
+════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-profile">
-  <div class="container">
-    <div class="profile-layout">
-      <div class="profile-sidebar">
-        <div class="profile-card">
-          <div class="profile-avatar-wrap">
-            <img id="profile-avatar-img" src="https://api.dicebear.com/7.x/initials/svg?seed=Alex&backgroundColor=4f46e5" alt="Profile" class="profile-avatar">
-            <div class="verified-ring"></div>
+  <div class="wrap">
+    <div class="prof-wrap">
+      <div class="prof-sidebar">
+        <div class="prof-av-card">
+          <div class="prof-big-av" id="prof-av">?</div>
+          <h2 id="prof-nm">—</h2>
+          <p id="prof-em"></p>
+          <div class="prof-nums">
+            <div class="pnum"><strong id="pn-lst">0</strong><span>Listed</span></div>
+            <div class="pnum"><strong id="pn-sold">0</strong><span>Sold</span></div>
           </div>
-          <h2 id="profile-name">Alex Kumar</h2>
-          <div class="seller-badges">
-            <span class="badge-verified">✅ Verified</span>
-            <span class="badge-top">⭐ Top Seller</span>
-          </div>
-          <div class="rating-row">
-            <div class="stars">★★★★★</div>
-            <span>4.9 (238 reviews)</span>
-          </div>
-          <p class="member-since">Member since March 2022</p>
-          <div class="profile-stats">
-            <div class="ps-item"><strong>156</strong><span>Sold</span></div>
-            <div class="ps-item"><strong>23</strong><span>Active</span></div>
-            <div class="ps-item"><strong>₹2.8L</strong><span>Earned</span></div>
-          </div>
-          <button class="btn-outline btn-full" onclick="showPage('sell')">+ New Listing</button>
         </div>
-        <div class="profile-nav">
-          <a href="#" class="pnav active" onclick="switchProfileTab('listings',this)">My Listings</a>
-          <a href="#" class="pnav" onclick="switchProfileTab('sold',this)">Sold Items</a>
-          <a href="#" class="pnav" onclick="switchProfileTab('purchases',this)">Purchases</a>
-          <a href="#" class="pnav" onclick="switchProfileTab('reviews',this)">Reviews</a>
-          <a href="#" class="pnav" onclick="showPage('dashboard')">Analytics</a>
-          <a href="#" class="pnav" onclick="switchProfileTab('settings',this)">Settings</a>
+        <div class="prof-nav2">
+          <button class="pnav2-item on" id="pnav-listings" onclick="switchPTab('listings')">📦 My Listings</button>
+          <button class="pnav2-item" id="pnav-wishlist" onclick="switchPTab('wishlist')">♡ Saved</button>
+          <button class="pnav2-item" id="pnav-settings" onclick="switchPTab('settings')">⚙️ Edit Profile</button>
         </div>
       </div>
-      <div class="profile-main">
-        <div class="profile-tab active" id="ptab-listings">
-          <div class="items-grid" id="my-listings-grid"></div>
-        </div>
-        <div class="profile-tab" id="ptab-sold">
-          <div class="sold-list" id="sold-list"></div>
-        </div>
-        <div class="profile-tab" id="ptab-purchases">
-          <div class="purchases-list" id="purchases-list"></div>
-        </div>
-        <div class="profile-tab" id="ptab-reviews">
-          <div class="reviews-list" id="reviews-list"></div>
-        </div>
-        <div class="profile-tab" id="ptab-settings">
-          <div class="settings-form">
-            <h3>Account Settings</h3>
-            <div class="form-grid">
-              <div class="form-field"><label>Full Name</label><input type="text" id="settings-name" value="Alex Kumar" oninput="document.getElementById('profile-name').textContent=this.value;updateAvatarFromName(this.value)"></div>
-              <div class="form-field"><label>Email</label><input type="email" value="alex@example.com"></div>
-              <div class="form-field"><label>Phone</label><input type="tel" value="+91 98765 43210"></div>
-              <div class="form-field"><label>City</label><input type="text" value="Mumbai, Maharashtra"></div>
-              <div class="form-field full"><label>Bio</label><textarea rows="3">Trusted seller since 2022. Electronics specialist. Fast shipping guaranteed!</textarea></div>
-            </div>
-            <div class="form-field">
-              <label>Notification Preferences</label>
-              <div class="check-group">
-                <label><input type="checkbox" checked> New messages</label>
-                <label><input type="checkbox" checked> Wishlist alerts</label>
-                <label><input type="checkbox" checked> Offer notifications</label>
-                <label><input type="checkbox"> Marketing emails</label>
-              </div>
-            </div>
-            <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
+      <div class="prof-main-card">
+        <div class="ptab2 on" id="pt-listings"><h3>My Listings</h3><div class="pgrid" id="my-grid"></div></div>
+        <div class="ptab2" id="pt-wishlist"><h3>Saved Items</h3><div class="pgrid" id="pw-grid"></div></div>
+        <div class="ptab2" id="pt-settings">
+          <h3>Edit Profile</h3>
+          <div class="err-b" id="set-err"></div>
+          <div class="f2">
+            <div class="fg"><label>Full Name</label><input type="text" class="fi" id="set-nm"></div>
+            <div class="fg"><label>City</label><input type="text" class="fi" id="set-city"></div>
+            <div class="fg full"><label>Phone</label><input type="tel" class="fi" id="set-ph"></div>
           </div>
+          <button class="btn-next" onclick="saveProfile()">Save Changes</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- PAGE: WISHLIST -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     WISHLIST PAGE
+════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-wishlist">
-  <div class="container">
-    <div class="page-header">
-      <h1>My Wishlist</h1>
-      <div class="wishlist-alert-setup">
-        <input type="text" placeholder="Set keyword alert (e.g., 'iPhone 13')" id="alert-keyword">
-        <button onclick="addAlert()" class="btn-primary">+ Add Alert</button>
-      </div>
+  <div class="wrap section">
+    <div class="sec-head">
+      <div class="sec-title">♡ My Wishlist</div>
     </div>
-    <div class="alerts-section" id="alerts-section">
-      <h3>Your Price Alerts</h3>
-      <div class="alerts-list" id="alerts-list"></div>
-    </div>
-    <h3>Saved Items</h3>
-    <div class="items-grid" id="wishlist-grid"></div>
+    <div class="pgrid" id="wl-grid"></div>
   </div>
 </div>
 
-<!-- PAGE: DASHBOARD -->
-<div class="page" id="page-dashboard">
-  <div class="container">
-    <div class="dash-header">
-      <h1>Analytics Dashboard</h1>
-      <div class="dash-period">
-        <button class="dperiod active" onclick="setPeriod('7d',this)">7 Days</button>
-        <button class="dperiod" onclick="setPeriod('30d',this)">30 Days</button>
-        <button class="dperiod" onclick="setPeriod('90d',this)">90 Days</button>
+<!-- ═══════════════════════════════════════════════════════════════════
+     ADMIN PAGE
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="admin-section">
+    <div class="wrap">
+      <h1>🛡️ Admin <span class="gradient-text">Dashboard</span></h1>
+      <p>Live MongoDB data — for project demo</p>
+      <div class="stats-row">
+        <div class="stat-box"><div class="sico">👤</div><div class="snum" id="st-u">—</div><div class="slbl">Total Users</div></div>
+        <div class="stat-box"><div class="sico">📦</div><div class="snum" id="st-l">—</div><div class="slbl">Total Listings</div></div>
+        <div class="stat-box"><div class="sico">💬</div><div class="snum" id="st-m">—</div><div class="slbl">Messages</div></div>
+        <div class="stat-box"><div class="sico">💳</div><div class="snum" id="st-t">—</div><div class="slbl">Transactions</div></div>
       </div>
-    </div>
-    <div class="dash-kpis">
-      <div class="kpi-card">
-        <div class="kpi-icon">💰</div>
-        <div class="kpi-val" id="kpi-revenue">₹0</div>
-        <div class="kpi-label">Total Revenue</div>
-        <div class="kpi-change up">↑ 12% vs last period</div>
+      <div class="tbl-card">
+        <div class="tbl-hd">Recent Users</div>
+        <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>City</th><th>Role</th><th>Joined</th></tr></thead>
+        <tbody id="tb-u"></tbody></table>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-icon">📦</div>
-        <div class="kpi-val" id="kpi-sold">0</div>
-        <div class="kpi-label">Items Sold</div>
-        <div class="kpi-change up">↑ 8% vs last period</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon">👁️</div>
-        <div class="kpi-val" id="kpi-views">0</div>
-        <div class="kpi-label">Total Views</div>
-        <div class="kpi-change up">↑ 24% vs last period</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon">💬</div>
-        <div class="kpi-val" id="kpi-msgs">0</div>
-        <div class="kpi-label">Messages</div>
-        <div class="kpi-change down">↓ 3% vs last period</div>
-      </div>
-    </div>
-    <div class="dash-charts">
-      <div class="chart-card">
-        <h4>Revenue Over Time</h4>
-        <canvas id="revenue-chart" height="200"></canvas>
-      </div>
-      <div class="chart-card">
-        <h4>Sales by Category</h4>
-        <canvas id="category-chart" height="200"></canvas>
-      </div>
-    </div>
-    <div class="dash-tables">
-      <div class="dash-table-card">
-        <h4>Top Performing Listings</h4>
-        <table class="dash-table">
-          <thead><tr><th>Item</th><th>Views</th><th>Messages</th><th>Status</th></tr></thead>
-          <tbody id="top-listings-table"></tbody>
-        </table>
-      </div>
-      <div class="dash-table-card">
-        <h4>Recent Transactions</h4>
-        <table class="dash-table">
-          <thead><tr><th>Item</th><th>Buyer</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody id="transactions-table"></tbody>
-        </table>
+      <div class="tbl-card">
+        <div class="tbl-hd">Recent Listings</div>
+        <table><thead><tr><th>#</th><th>Title</th><th>Category</th><th>Price</th><th>Status</th><th>Seller</th><th>Date</th></tr></thead>
+        <tbody id="tb-l"></tbody></table>
       </div>
     </div>
   </div>
 </div>
 
-<!-- PAGE: DISPUTE -->
-<div class="page" id="page-dispute">
-  <div class="container">
-    <div class="dispute-layout">
-      <div class="dispute-info">
-        <h1>Dispute Resolution</h1>
-        <p>Our team mediates all disputes fairly. Most cases are resolved within 48 hours.</p>
-        <div class="dispute-process">
-          <div class="dp-step"><span class="dp-num">1</span><div><strong>File a Dispute</strong><p>Submit your case with evidence</p></div></div>
-          <div class="dp-step"><span class="dp-num">2</span><div><strong>Review Period</strong><p>Both parties respond (24hrs)</p></div></div>
-          <div class="dp-step"><span class="dp-num">3</span><div><strong>Mediation</strong><p>Our team reviews all evidence</p></div></div>
-          <div class="dp-step"><span class="dp-num">4</span><div><strong>Resolution</strong><p>Full/partial refund or release</p></div></div>
-        </div>
-      </div>
-      <div class="dispute-form-card">
-        <h3>File a Dispute</h3>
-        <div class="form-grid">
-          <div class="form-field full">
-            <label>Order ID *</label>
-            <input type="text" placeholder="e.g., DK-2024-00145">
-          </div>
-          <div class="form-field full">
-            <label>Reason *</label>
-            <select>
-              <option>Item not received</option>
-              <option>Item not as described</option>
-              <option>Wrong item received</option>
-              <option>Item damaged in transit</option>
-              <option>Seller unresponsive</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-field full">
-            <label>Description *</label>
-            <textarea rows="4" placeholder="Describe the issue in detail..."></textarea>
-          </div>
-          <div class="form-field full">
-            <label>Attach Evidence (photos/screenshots)</label>
-            <div class="upload-small" onclick="showToast('Photo upload simulated ✓')">
-              📎 Click to attach files
-            </div>
-          </div>
-          <div class="form-field full">
-            <label>Requested Resolution</label>
-            <select>
-              <option>Full Refund</option>
-              <option>Partial Refund</option>
-              <option>Item Replacement</option>
-              <option>Other</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn-primary btn-full" onclick="submitDispute()">Submit Dispute</button>
-      </div>
+<!-- Toast -->
+<div class="toast def" id="toast"></div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="wrap foot-row">
+    <div class="foot-logo"><span>DealKart</span></div>
+    <div class="foot-copy">© 2025 DealKart · College Project</div>
+    <div class="foot-links">
+      <a onclick="goto('home')">Home</a>
+      <a onclick="goto('browse')">Browse</a>
+      <a onclick="goto('sell')">Sell</a>
+      <a onclick="goto('admin')">Admin ↗</a>
     </div>
   </div>
-</div>
+</footer>
 
-<!-- MODALS -->
-<!-- Item Quick View Modal -->
-<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
-  <div class="modal" id="main-modal" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <div id="modal-content"></div>
-  </div>
-</div>
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   DEALKART — SPA JavaScript
+   Dark 3D Glass UI · All API calls · Full page routing
+════════════════════════════════════════════════════════════════════ */
 
-<!-- Toast Notification -->
-<div class="toast" id="toast"></div>
+const API = '/api';
+let me = null, wl = [], sellPhotos = [], activeCat = '', activeConvId = null;
+const $ = id => document.getElementById(id);
 
-<!-- Loading Spinner -->
-<div class="page-loader" id="page-loader">
-  <div class="loader-logo">♻</div>
-</div>
 
-<script src="api.js"></script>
-<script src="app.js"></script>
-<script src="app-extra.js"></script>
+
+// ── UTILITIES ─────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmt(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), diff = Date.now() - d;
+  if (diff < 60000)   return 'Just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+  return d.toLocaleDateString('en-IN', {day:'numeric',month:'short'});
+}
+function rupee(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+function toast(msg, type = 'def') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = `toast ${type}`, 3500);
+}
+function showErr(id, m) { const e=$(id); e.textContent=m; e.classList.add('show'); }
+function hideErr(id) { const e=$(id); if(e) e.classList.remove('show'); }
+
+// ── API ───────────────────────────────────────────────────────────────
+async function req(path, opts = {}) {
+  const tok = localStorage.getItem('dk_tok');
+  const isF = opts.body instanceof FormData;
+  const hd = {};
+  if (tok) hd['Authorization'] = 'Bearer ' + tok;
+  if (!isF) hd['Content-Type'] = 'application/json';
+  const res = await fetch(API + path, {
+    ...opts, headers: hd,
+    body: isF ? opts.body : (opts.body ? JSON.stringify(opts.body) : undefined)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.message || 'Request failed');
+  return data;
+}
+
+// ── PAGE ROUTER ───────────────────────────────────────────────────────
+function goto(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  const p = $('page-' + name); if (!p) return;
+  p.classList.add('on');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name==='home')     loadHome();
+  if (name==='browse')   loadBrowse(1);
+  if (name==='messages') loadConvs();
+  if (name==='profile')  loadProfile();
+  if (name==='wishlist') loadWLPage();
+  if (name==='admin')    loadAdmin();
+}
+
+// ── AUTH CHECK ────────────────────────────────────────────────────────
+async function checkAuth() {
+  const tok = localStorage.getItem('dk_tok');
+  if (!tok) return setNav(null);
+  try {
+    const { user } = await req('/auth/me');
+    me = user; setNav(user); await loadWLIds();
+  } catch(e) { localStorage.removeItem('dk_tok'); setNav(null); }
+}
+
+function setNav(user) {
+  if (user) {
+    $('auth-btns').style.display = 'none';
+    const s = $('user-sec');
+    s.style.display = 'flex'; s.style.alignItems = 'center'; s.style.gap = '10px';
+    const ini = user.name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    $('u-av').textContent  = ini;
+    $('dd-nm').textContent = user.name;
+    $('dd-em').textContent = user.email;
+  } else {
+    $('auth-btns').style.display = 'flex';
+    $('user-sec').style.display  = 'none';
+  }
+}
+
+function toggleDD() { $('u-dd').classList.toggle('open'); }
+function closeDD()  { $('u-dd').classList.remove('open'); }
+document.addEventListener('click', e => {
+  const dd = $('u-dd');
+  if (dd && !document.querySelector('.u-menu')?.contains(e.target)) dd.classList.remove('open');
+});
+
+function doLogout() {
+  localStorage.removeItem('dk_tok');
+  me = null; wl = [];
+  setNav(null); refreshWLDot();
+  goto('home'); toast('Logged out');
+}
+
+// ── CATEGORY ─────────────────────────────────────────────────────────
+function pickCat(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  activeCat = cat;
+  $('home-title').textContent = cat ? '✦ ' + cat + ' Listings' : '✦ Fresh Listings';
+  const active = document.querySelector('.page.on');
+  if (active && active.id === 'page-browse') loadBrowse(1);
+  else goto('home');
+}
+
+// ── CARDS ─────────────────────────────────────────────────────────────
+const CAT_EMOJI = {Electronics:'📱',Furniture:'🪑',Books:'📚',Clothing:'👗',Vehicles:'🚗',Appliances:'🧺',Sports:'⚽',Music:'🎸',Toys:'🎮',Other:'📦'};
+function condCls(c) {
+  if (c==='Like New')  return 'cn-liken';
+  if (c==='Excellent') return 'cn-exc';
+  if (c==='Good')      return 'cn-good';
+  if (c==='Fair')      return 'cn-fair';
+  return 'cn-parts';
+}
+
+function buildCard(item) {
+  const id   = String(item.id || item._id);
+  const img  = (item.images && item.images[0]) || '';
+  const saved = wl.includes(id);
+  const orig  = item.original_price || item.originalPrice;
+  return `
+  <div class="pcard" onclick="openItem('${id}')">
+    <div class="pcard-img">
+      ${img ? `<img src="${esc(img)}" alt="${esc(item.title)}" loading="lazy" onerror="this.parentElement.querySelector('.pcard-emoji').style.display='flex';this.remove()">` : ''}
+      <div class="pcard-emoji" style="${img?'display:none':'display:flex'}">${CAT_EMOJI[item.category]||'📦'}</div>
+      <div class="pcard-overlay"></div>
+      <span class="pcard-cond ${condCls(item.condition)}">${esc(item.condition)}</span>
+      <button class="pcard-heart" onclick="toggleWL(event,'${id}')">${saved?'❤️':'🤍'}</button>
+    </div>
+    <div class="pcard-body">
+      <div class="pcard-title">${esc(item.title)}</div>
+      <div class="pcard-price-row">
+        <span class="pcard-price">${rupee(item.price)}</span>
+        ${orig?`<span class="pcard-orig">${rupee(orig)}</span>`:''}
+      </div>
+      <div class="pcard-loc">📍 ${esc(item.location||'')}${item.seller?.name?' · '+esc(item.seller.name):''}</div>
+    </div>
+  </div>`;
+}
+
+function skelCards(n) {
+  return Array.from({length:n}, () =>
+    `<div class="pcard"><div class="pcard-img skel" style="height:160px"></div>
+     <div class="pcard-body"><div class="skel" style="height:13px;width:75%;margin-bottom:8px"></div>
+     <div class="skel" style="height:11px;width:45%"></div></div></div>`).join('');
+}
+
+function addTilts() {
+  document.querySelectorAll('.pcard:not([data-tilt])').forEach(c => { attachTilt(c); c.dataset.tilt='1'; });
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────
+async function loadHome() {
+  $('home-grid').innerHTML = skelCards(10);
+  try {
+    const p = new URLSearchParams({page:1,limit:20}); if(activeCat) p.set('category',activeCat);
+    const { listings } = await req('/listings?'+p);
+    $('home-grid').innerHTML = listings.length ? listings.map(buildCard).join('') : emptyH('🔍','No listings found','Try a different category');
+    $('home-pg').innerHTML = '';
+    addTilts();
+  } catch(e) { $('home-grid').innerHTML = emptyH('⚠️','Could not load',e.message); }
+}
+
+// ── BROWSE ────────────────────────────────────────────────────────────
+function doSearch() { goto('browse'); }
+
+async function loadBrowse(page=1) {
+  $('browse-grid').innerHTML = skelCards(12);
+  const q=$('search-input').value.trim(), cond=$('f-cond').value, sort=$('f-sort').value;
+  const p = new URLSearchParams({page,limit:12});
+  if(q) p.set('q',q); if(activeCat) p.set('category',activeCat);
+  if(cond) p.set('condition',cond); if(sort) p.set('sort',sort);
+  try {
+    const {listings,total,totalPages} = await req('/listings?'+p);
+    $('browse-count').textContent = total + ' result' + (total!==1?'s':'') + ' found';
+    $('browse-grid').innerHTML = listings.length ? listings.map(buildCard).join('') : emptyH('🔍','No results','Try different keywords');
+    buildPager('browse-pg', page, totalPages||1, loadBrowse);
+    addTilts();
+  } catch(e) { $('browse-grid').innerHTML = emptyH('⚠️','Error',e.message); }
+}
+
+function buildPager(cid, cur, tot, cb) {
+  const el = $(cid); if(!el||tot<=1){if(el)el.innerHTML='';return;}
+  let h = `<button class="pg-btn"${cur<=1?' disabled':''} onclick="${cb.name}(${cur-1})">←</button>`;
+  for(let i=1;i<=tot;i++) {
+    if(i===cur||i===1||i===tot||Math.abs(i-cur)<=1)
+      h+=`<button class="pg-btn${i===cur?' on':''}" onclick="${cb.name}(${i})">${i}</button>`;
+    else if(Math.abs(i-cur)===2)
+      h+=`<span style="padding:0 4px;color:var(--muted)">…</span>`;
+  }
+  h+=`<button class="pg-btn"${cur>=tot?' disabled':''} onclick="${cb.name}(${cur+1})">→</button>`;
+  el.innerHTML=h;
+}
+
+// ── ITEM DETAIL ───────────────────────────────────────────────────────
+let curItemId = null;
+
+async function openItem(id) {
+  curItemId = id; goto('item');
+  $('d-main').innerHTML='⏳'; $('d-price-box').innerHTML='<div style="padding:20px;color:var(--muted)">Loading…</div>'; $('d-seller-box').innerHTML=''; $('ddesc').textContent='Loading…';
+  try {
+    const {listing} = await req('/listings/'+id);
+    renderDetail(listing);
+  } catch(e) { $('d-price-box').innerHTML=`<p style="color:var(--danger);padding:14px">${e.message}</p>`; }
+}
+
+function renderDetail(item) {
+  const id = String(item.id||item._id);
+  const images = (item.images&&item.images.length) ? item.images : [];
+  const saved  = wl.includes(id);
+  const isOwn  = me && item.seller && String(me.id||me._id)===String(item.seller.id||item.seller._id);
+  const orig   = item.original_price||item.originalPrice;
+
+  // Main image
+  if (images[0]) $('d-main').innerHTML=`<img src="${esc(images[0])}" alt="${esc(item.title)}">`;
+  else { $('d-main').textContent = CAT_EMOJI[item.category]||'📦'; }
+
+  // Thumbs
+  $('d-thumbs').innerHTML = images.length>1
+    ? images.map((s,i)=>`<div class="d-thumb${i===0?' on':''}" onclick="swImg(this,'${esc(s)}')">`+`<img src="${esc(s)}" alt=""></div>`).join('') : '';
+
+  // Savings
+  const sav = orig ? Math.round((1-item.price/orig)*100) : 0;
+
+  // Price box
+  $('d-price-box').innerHTML=`
+    <div class="d-price">${rupee(item.price)}</div>
+    ${orig?`<div class="d-orig">${rupee(orig)} <span style="color:var(--success);font-size:12px;font-weight:600;text-decoration:none">${sav}% off</span></div>`:''}
+    <div class="d-title-det">${esc(item.title)}</div>
+    <div class="d-badges">
+      <span class="d-bdg">${esc(item.condition)}</span>
+      <span class="d-bdg org">${esc(item.category)}</span>
+      ${item.location?`<span class="d-bdg grn">📍 ${esc(item.location)}</span>`:''}
+    </div>
+    ${isOwn
+      ?`<div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);border-radius:12px;padding:12px;font-size:13px;color:#fdba74;margin-bottom:12px;">
+         Your listing · <button onclick="deleteItem('${id}')" style="color:var(--danger);font-weight:600;cursor:pointer;font-size:13px;border:none;background:none">Delete</button>
+        </div>`
+      :`<button class="btn-msg" onclick="contactSeller('${id}')">💬 Message Seller</button>`
+    }
+    <button class="btn-wl-det${saved?' saved':''}" id="d-wl-btn" onclick="toggleWL(event,'${id}')">
+      ${saved?'❤️ Wishlisted':'🤍 Add to Wishlist'}
+    </button>
+    <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">👁 ${item.views||0} views</div>
+  `;
+
+  // Seller
+  const sel=item.seller||{};
+  const sn=sel.name||'Seller';
+  const ini=sn.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  $('d-seller-box').innerHTML=`
+    <h5>Seller</h5>
+    <div class="seller-row">
+      <div class="s-av">${ini}</div>
+      <div>
+        <div class="s-nm">${esc(sn)}</div>
+        <div class="s-lc">${sel.city?'📍 '+esc(sel.city):''}</div>
+        ${sel.verified?'<div style="color:var(--success);font-size:12px;margin-top:3px;font-weight:600">✅ Verified</div>':''}
+      </div>
+    </div>`;
+
+  $('ddesc').innerHTML=`<p>${esc(item.description||'No description.').replace(/\n/g,'<br>')}</p>`;
+  const cd=new Date(item.createdAt||item.created_at);
+  $('dspecs').innerHTML=[
+    ['Category',item.category],['Condition',item.condition],
+    item.brand?['Brand',item.brand]:null,item.model?['Model',item.model]:null,
+    ['Location',item.location||'—'],
+    ['Listed',isNaN(cd)?'—':cd.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})]
+  ].filter(Boolean).map(([k,v])=>`<div class="spec-row"><span class="spec-k">${k}</span><span class="spec-v">${esc(String(v))}</span></div>`).join('');
+}
+
+function swImg(el,src) {
+  document.querySelectorAll('.d-thumb').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  $('d-main').innerHTML=`<img src="${src}" style="width:100%;height:100%;object-fit:cover">`;
+}
+function dtab(el,id) {
+  document.querySelectorAll('.d-tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.d-tab-c').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on'); $(id).classList.add('on');
+}
+
+async function contactSeller(listingId) {
+  if (!me) { window.location.href='/auth.html'; return; }
+  try {
+    const {conversation} = await req('/conversations',{method:'POST',body:{listingId}});
+    goto('messages');
+    setTimeout(()=>openConv(conversation.id||conversation._id),350);
+  } catch(e) { toast(e.message,'err'); }
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this listing? Cannot be undone.')) return;
+  try { await req('/listings/'+id,{method:'DELETE'}); toast('Listing deleted','ok'); goto('profile'); }
+  catch(e) { toast(e.message,'err'); }
+}
+
+// ── WISHLIST ──────────────────────────────────────────────────────────
+async function loadWLIds() {
+  if (!localStorage.getItem('dk_tok')) return;
+  try { const {listings}=await req('/wishlist'); wl=listings.map(l=>String(l.id||l._id)); refreshWLDot(); }
+  catch(e) { wl=[]; }
+}
+
+async function toggleWL(event,id) {
+  event.stopPropagation();
+  if (!me) { window.location.href='/auth.html'; return; }
+  const sid=String(id), saved=wl.includes(sid);
+  try {
+    if (saved) { await req('/wishlist/'+sid,{method:'DELETE'}); wl=wl.filter(i=>i!==sid); toast('Removed from wishlist'); }
+    else { await req('/wishlist/'+sid,{method:'POST'}); wl.push(sid); toast('❤️ Saved!','ok'); }
+    refreshWLDot();
+    document.querySelectorAll('.pcard-heart').forEach(b=>{
+      if((b.getAttribute('onclick')||'').includes(`'${sid}'`)) b.innerHTML=wl.includes(sid)?'❤️':'🤍';
+    });
+    const db=$('d-wl-btn');
+    if(db&&String(curItemId)===sid) { db.className='btn-wl-det'+(wl.includes(sid)?' saved':''); db.innerHTML=wl.includes(sid)?'❤️ Wishlisted':'🤍 Add to Wishlist'; }
+  } catch(e) { toast(e.message,'err'); }
+}
+
+function refreshWLDot() {
+  const d=$('wl-dot'); if(wl.length>0) d.classList.add('show'); else d.classList.remove('show');
+}
+
+async function loadWLPage() {
+  const g=$('wl-grid'); g.innerHTML=skelCards(4);
+  if (!me) { g.innerHTML=emptyH('🔐','Login to see your wishlist','<a href="/auth.html" style="color:#a78bfa">Login here</a>'); return; }
+  try {
+    const {listings}=await req('/wishlist'); wl=listings.map(l=>String(l.id||l._id)); refreshWLDot();
+    g.innerHTML=listings.length?listings.map(buildCard).join(''):emptyH('💔','Wishlist is empty','Tap ♡ on any listing to save it');
+    addTilts();
+  } catch(e) { g.innerHTML=emptyH('⚠️',e.message,''); }
+}
+
+// ── SELL ──────────────────────────────────────────────────────────────
+let curSellStep=1;
+
+function sellStep(n) {
+  if (!me && n>1) { window.location.href='/auth.html'; return; }
+  if (curSellStep===2&&n===3) {
+    if (!$('s-title').value.trim()) return showErr('sell-e2','Please enter a title.');
+    if (!$('s-cat').value)          return showErr('sell-e2','Please select a category.');
+    if (!$('s-cond').value)         return showErr('sell-e2','Please select a condition.');
+    if (!$('s-loc').value.trim())   return showErr('sell-e2','Please enter a location.');
+    if (!$('s-desc').value.trim())  return showErr('sell-e2','Please add a description.');
+    hideErr('sell-e2');
+  }
+  curSellStep=n;
+  document.querySelectorAll('.fstep').forEach(s=>s.classList.remove('on'));
+  $('fs'+n).classList.add('on');
+  for(let i=1;i<=3;i++){const s=$('si'+i);s.classList.remove('on','done');if(i<n)s.classList.add('done');else if(i===n)s.classList.add('on');}
+  for(let i=1;i<=2;i++) $('sl'+i).classList.toggle('done',i<n);
+}
+
+function onPhotoSel(e){Array.from(e.target.files).slice(0,5-sellPhotos.length).forEach(addPhoto);}
+function onDrop(e){e.preventDefault();Array.from(e.dataTransfer.files).slice(0,5-sellPhotos.length).forEach(addPhoto);}
+function addPhoto(f){
+  if(sellPhotos.length>=5) return; sellPhotos.push(f);
+  const r=new FileReader();
+  r.onload=ev=>{const i=sellPhotos.length-1;const d=document.createElement('div');d.className='ph-thumb';d.innerHTML=`<img src="${ev.target.result}"><span class="ph-rm" onclick="removePhoto(${i})">✕</span>`;$('photo-row').appendChild(d);};
+  r.readAsDataURL(f);
+}
+function removePhoto(idx){
+  sellPhotos.splice(idx,1);$('photo-row').innerHTML='';
+  sellPhotos.forEach((f,i)=>{const r=new FileReader();r.onload=ev=>{const d=document.createElement('div');d.className='ph-thumb';d.innerHTML=`<img src="${ev.target.result}"><span class="ph-rm" onclick="removePhoto(${i})">✕</span>`;$('photo-row').appendChild(d);};r.readAsDataURL(f);});
+}
+
+async function publishListing(){
+  if(!me){window.location.href='/auth.html';return;}
+  hideErr('sell-e3');
+  const price=$('s-price').value;
+  if(!price||Number(price)<=0) return showErr('sell-e3','Please enter a valid price.');
+  const btn=$('pub-btn'); btn.disabled=true; btn.textContent='Publishing…';
+  const fd=new FormData();
+  fd.append('title',$('s-title').value.trim()); fd.append('category',$('s-cat').value);
+  fd.append('condition',$('s-cond').value); fd.append('description',$('s-desc').value.trim());
+  fd.append('location',$('s-loc').value.trim()); fd.append('price',price);
+  if($('s-orig').value) fd.append('originalPrice',$('s-orig').value);
+  if($('s-brand').value) fd.append('brand',$('s-brand').value.trim());
+  sellPhotos.forEach(f=>fd.append('images',f));
+  try {
+    await req('/listings',{method:'POST',body:fd});
+    toast('🎉 Listing published!','ok');
+    sellPhotos=[];$('photo-row').innerHTML='';
+    ['s-title','s-cat','s-cond','s-desc','s-loc','s-price','s-orig','s-brand'].forEach(id=>{const el=$(id);if(el)el.value='';});
+    sellStep(1); curSellStep=1; goto('profile');
+  } catch(e){showErr('sell-e3',e.message);}
+  finally{btn.disabled=false;btn.textContent='🚀 Publish Now';}
+}
+
+// ── MESSAGES ──────────────────────────────────────────────────────────
+async function loadConvs(){
+  if(!me){$('conv-list').innerHTML='<div style="padding:30px;text-align:center;font-size:13px;color:var(--muted)"><a href="/auth.html" style="color:#a78bfa">Login to view messages</a></div>';return;}
+  $('conv-list').innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:var(--muted)">Loading…</div>';
+  try{
+    const {conversations}=await req('/conversations');
+    if(!conversations.length){$('conv-list').innerHTML='<div style="padding:40px;text-align:center;font-size:13px;color:var(--muted)">No conversations yet</div>';return;}
+    $('conv-list').innerHTML=conversations.map(c=>{
+      const o=c.withUser||{},ini=(o.name||'?').slice(0,2).toUpperCase();
+      return `<div class="conv-item" id="ci-${c.id}" onclick="openConv('${c.id}')">
+        <div class="c-av2">${ini}</div>
+        <div class="c-inf"><div class="c-nm">${esc(o.name||'User')}</div><div class="c-pv">${esc(c.listingTitle||'Listing')}</div></div>
+        <div class="c-tm">${fmt(c.lastMessageTime||c.createdAt)}</div>
+      </div>`;
+    }).join('');
+  }catch(e){$('conv-list').innerHTML=`<div style="padding:20px;font-size:13px;color:var(--danger)">${e.message}</div>`;}
+}
+
+async function openConv(convId){
+  activeConvId=convId;
+  document.querySelectorAll('.conv-item').forEach(c=>c.classList.remove('on'));
+  const ci=$('ci-'+convId); if(ci) ci.classList.add('on');
+  $('no-conv').style.display='none';
+  const ac=$('active-chat'); ac.style.display='flex';
+  $('chat-msgs').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Loading…</div>';
+  try{
+    const {conversation,messages}=await req('/conversations/'+convId+'/messages');
+    const o=conversation.withUser||{};
+    $('chat-hdr').innerHTML=`<div class="c-av2" style="width:32px;height:32px;font-size:11px">${(o.name||'?').slice(0,2).toUpperCase()}</div>
+      <div><div style="font-size:14px;font-weight:600">${esc(o.name||'User')}</div><div style="font-size:12px;color:var(--muted)">${esc(conversation.listingTitle||'')}</div></div>`;
+    renderMsgs(messages);
+  }catch(e){$('chat-msgs').innerHTML=`<div style="color:var(--danger);padding:16px;font-size:13px">${e.message}</div>`;}
+}
+
+function renderMsgs(msgs){
+  const el=$('chat-msgs');
+  if(!msgs||!msgs.length){el.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">No messages. Say hello!</div>';return;}
+  el.innerHTML=msgs.map(m=>{
+    const mine=m.isMe===true;
+    const body=m.type==='offer'?`💰 Offer: ${rupee(m.offerAmount)}`:esc(m.body||'');
+    return `<div><div class="bubble ${mine?'me':'them'}">${body}</div><div class="b-time${mine?' r':''}">${fmt(m.createdAt)}</div></div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendMsg(){
+  if(!activeConvId) return;
+  const inp=$('chat-in'), txt=inp.value.trim(); if(!txt) return; inp.value='';
+  try{
+    await req('/conversations/'+activeConvId+'/messages',{method:'POST',body:{body:txt}});
+    const {messages}=await req('/conversations/'+activeConvId+'/messages');
+    renderMsgs(messages);
+  }catch(e){toast(e.message,'err');}
+}
+
+// ── PROFILE ───────────────────────────────────────────────────────────
+async function loadProfile(){
+  if(!me){$('prof-nm').textContent='Not logged in';return;}
+  const ini=me.name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  $('prof-av').textContent=ini;$('prof-nm').textContent=me.name;$('prof-em').textContent=me.email;
+  $('set-nm').value=me.name||'';$('set-city').value=me.city||'';$('set-ph').value=me.phone||'';
+  loadMyListings();
+}
+function switchPTab(tab){
+  document.querySelectorAll('.ptab2').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.pnav2-item').forEach(n=>n.classList.remove('on'));
+  $('pt-'+tab).classList.add('on');$('pnav-'+tab).classList.add('on');
+  if(tab==='wishlist') loadPWishlist();
+}
+async function loadMyListings(){
+  $('my-grid').innerHTML=skelCards(4);
+  try{
+    const {listings}=await req('/listings/mine/all');
+    $('pn-lst').textContent=listings.length;$('pn-sold').textContent=listings.filter(l=>l.status==='sold').length;
+    $('my-grid').innerHTML=listings.length?listings.map(buildCard).join(''):emptyH('📦','No listings yet','<button onclick="goto(\'sell\')" style="color:#a78bfa;background:none;border:none;cursor:pointer;font-weight:600;font-size:13px">+ List your first item</button>');
+    addTilts();
+  }catch(e){$('my-grid').innerHTML=`<div style="color:var(--danger);padding:16px;font-size:13px">${e.message}</div>`;}
+}
+async function loadPWishlist(){
+  $('pw-grid').innerHTML=skelCards(4);
+  try{const {listings}=await req('/wishlist');$('pw-grid').innerHTML=listings.length?listings.map(buildCard).join(''):emptyH('💔','No saved items','Browse and tap ♡');addTilts();}
+  catch(e){$('pw-grid').innerHTML=`<div style="color:var(--danger);padding:16px;font-size:13px">${e.message}</div>`;}
+}
+async function saveProfile(){
+  hideErr('set-err');
+  const nm=$('set-nm').value.trim(),city=$('set-city').value.trim(),ph=$('set-ph').value.trim();
+  if(!nm) return showErr('set-err','Name is required.');
+  try{const {user}=await req('/auth/me',{method:'PUT',body:{name:nm,city,phone:ph}});me=user;setNav(user);toast('Profile updated!','ok');loadProfile();}
+  catch(e){showErr('set-err',e.message);}
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────
+async function loadAdmin(){
+  try{const d=await req('/admin/stats');const c=d.collections||{};$('st-u').textContent=c.users??'—';$('st-l').textContent=c.listings??'—';$('st-m').textContent=c.messages??'—';$('st-t').textContent=c.transactions??'—';}catch(e){toast('Stats error: '+e.message,'err');}
+  try{const {users}=await req('/admin/users');$('tb-u').innerHTML=users.map((u,i)=>`<tr><td>${i+1}</td><td><strong>${esc(u.name)}</strong></td><td>${esc(u.email)}</td><td>${esc(u.city||'—')}</td><td>${esc(u.role||'buyer')}</td><td>${new Date(u.createdAt).toLocaleDateString('en-IN')}</td></tr>`).join('');}catch(e){}
+  try{const {listings}=await req('/admin/listings');$('tb-l').innerHTML=listings.map((l,i)=>`<tr><td>${i+1}</td><td><strong>${esc(l.title)}</strong></td><td>${esc(l.category)}</td><td>${rupee(l.price)}</td><td><span class="tg ${l.status||'active'}">${l.status||'active'}</span></td><td>${esc(l.sellerName||'—')}</td><td>${new Date(l.createdAt).toLocaleDateString('en-IN')}</td></tr>`).join('');}catch(e){}
+}
+
+// ── EMPTY HELPER ──────────────────────────────────────────────────────
+function emptyH(ic,t,s){return `<div class="empty"><div class="ei">${ic}</div><h3>${t}</h3><p>${s}</p></div>`;}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+checkAuth();
+loadHome();
+</script>
 </body>
 </html>

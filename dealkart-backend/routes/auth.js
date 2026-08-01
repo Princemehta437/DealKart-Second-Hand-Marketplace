@@ -1,163 +1,244 @@
 // ===========================================
-// Auth routes: signup, login, forgot password
+// Auth Routes — MongoDB / Mongoose Edition
+// POST /signup, POST /login, GET /me, PUT /me
+// POST /send-otp, POST /verify-otp
+// POST /forgot-password, POST /reset-password
 // ===========================================
 const express = require('express');
-const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
-const db = require('../db/db').adapter;
-const { signToken } = require('../utils/jwt');
+const bcrypt  = require('bcryptjs');
+const crypto  = require('crypto');
+const User    = require('../models/User');
+const { signToken }   = require('../utils/jwt');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-function publicUser(user) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    phone: user.phone,
-    city: user.city,
-    bio: user.bio,
-    role: user.role,
-    verified: !!user.verified,
-    avatarColor: user.avatar_color,
-    createdAt: user.created_at
-  };
-}
-
+// ── Helpers ────────────────────────────────
 function generateOTP() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 function sendOTP(identifier, code, purpose) {
-  console.log(`\n[DealKart OTP] -> ${identifier} | purpose: ${purpose} | code: ${code}\n`);
+  // In production: send via email (Nodemailer/SendGrid) or SMS (Twilio)
+  console.log(`\n[DealKart OTP] → ${identifier} | purpose: ${purpose} | code: ${code}\n`);
 }
 
-// POST /api/auth/signup
-router.post('/signup', (req, res) => {
-  const { name, email, phone, password, city, role } = req.body;
-  if (!name || !password || (!email && !phone)) {
-    return res.status(400).json({ error: 'Name, password, and either email or phone are required.' });
+// ── POST /api/auth/signup ──────────────────
+router.post('/signup', async (req, res) => {
+  try {
+    const { name, email, phone, password, city, role } = req.body;
+
+    if (!name || !password || (!email && !phone)) {
+      return res.status(400).json({ error: 'Name, password, and email or phone are required.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    const query = [];
+    if (email)  query.push({ email:  email.toLowerCase() });
+    if (phone)  query.push({ phone });
+    const existing = await User.findOne({ $or: query });
+    if (existing) {
+      return res.status(409).json({ error: 'An account with this email or phone already exists.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      name,
+      email:        email ? email.toLowerCase() : undefined,
+      phone:        phone || undefined,
+      passwordHash,
+      city:         city || undefined,
+      role:         role || 'buyer'
+    });
+
+    const token = signToken({ id: user._id });
+    res.status(201).json({ token, user: user.toPublic() });
+  } catch (err) {
+    console.error('Signup error:', err);
+    res.status(500).json({ error: err.message });
   }
-  if (password.length < 6) {
-    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
-  }
-  const existing = db.prepare('SELECT id FROM users WHERE email = ? OR phone = ?').get(email || null, phone || null);
-  if (existing) {
-    return res.status(409).json({ error: 'An account with this email or phone already exists.' });
-  }
-  const hash = bcrypt.hashSync(password, 10);
-  const result = db.prepare(
-    'INSERT INTO users (name, email, phone, password_hash, city, role) VALUES (?, ?, ?, ?, ?, ?)'
-  ).run(name, email || null, phone || null, hash, city || null, role || 'buyer');
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
-  const token = signToken({ id: user.id });
-  res.status(201).json({ token, user: publicUser(user) });
 });
 
-// POST /api/auth/login
-router.post('/login', (req, res) => {
-  const { email, phone, password } = req.body;
-  if (!password || (!email && !phone)) {
-    return res.status(400).json({ error: 'Email or phone, and password are required.' });
+// ── POST /api/auth/login ───────────────────
+router.post('/login', async (req, res) => {
+  try {
+    const { email, phone, password } = req.body;
+    if (!password || (!email && !phone)) {
+      return res.status(400).json({ error: 'Email or phone, and password are required.' });
+    }
+
+    const user = email
+      ? await User.findOne({ email: email.toLowerCase() })
+      : await User.findOne({ phone });
+
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+
+    const token = signToken({ id: user._id });
+    res.json({ token, user: user.toPublic() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  const user = email
-    ? db.prepare('SELECT * FROM users WHERE email = ?').get(email)
-    : db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
-  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Invalid credentials.' });
+});
+
+// ── POST /api/auth/send-otp ────────────────
+router.post('/send-otp', async (req, res) => {
+  try {
+    const { identifier, purpose } = req.body;
+    if (!identifier) return res.status(400).json({ error: 'identifier is required.' });
+
+    const code    = generateOTP();
+    const expires = new Date(Date.now() + 10 * 60 * 1000);
+
+    // Store OTP in the user document if they exist, else in a temp user
+    let user = await User.findOne({ $or: [{ email: identifier.toLowerCase() }, { phone: identifier }] });
+    if (!user) {
+      // For signup flow, store against a temp placeholder
+      user = await User.findOneAndUpdate(
+        { email: identifier.toLowerCase() },
+        { $setOnInsert: { name: 'Pending', email: identifier.toLowerCase(), passwordHash: 'pending', role: 'buyer' } },
+        { upsert: true, new: true }
+      );
+    }
+
+    await User.findByIdAndUpdate(user._id, {
+      $push: { otpCodes: { identifier, code, purpose: purpose || 'login', expiresAt: expires } }
+    });
+
+    sendOTP(identifier, code, purpose);
+    res.json({ message: 'OTP sent successfully.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  const token = signToken({ id: user.id });
-  res.json({ token, user: publicUser(user) });
 });
 
-// POST /api/auth/send-otp
-router.post('/send-otp', (req, res) => {
-  const { identifier, purpose } = req.body;
-  if (!identifier) return res.status(400).json({ error: 'identifier is required.' });
-  const code = generateOTP();
-  const expires = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-  db.prepare('INSERT INTO otp_codes (identifier, code, purpose, expires_at) VALUES (?, ?, ?, ?)')
-    .run(identifier, code, purpose || 'login', expires);
-  sendOTP(identifier, code, purpose);
-  res.json({ message: 'OTP sent successfully.' });
-});
+// ── POST /api/auth/verify-otp ─────────────
+router.post('/verify-otp', async (req, res) => {
+  try {
+    const { identifier, code, purpose, name } = req.body;
+    if (!identifier || !code) return res.status(400).json({ error: 'identifier and code are required.' });
 
-// POST /api/auth/verify-otp
-router.post('/verify-otp', (req, res) => {
-  const { identifier, code, purpose, name } = req.body;
-  if (!identifier || !code) return res.status(400).json({ error: 'identifier and code are required.' });
-  const otp = db.prepare(
-    "SELECT * FROM otp_codes WHERE identifier = ? AND code = ? AND used = 0 ORDER BY id DESC LIMIT 1"
-  ).get(identifier, code);
-  if (!otp) return res.status(400).json({ error: 'Invalid or expired OTP.' });
-  const now = new Date().toISOString();
-  if (otp.expires_at < now) return res.status(400).json({ error: 'OTP has expired.' });
-  db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(otp.id);
-  let user = db.prepare('SELECT * FROM users WHERE phone = ? OR email = ?').get(identifier, identifier);
-  if (!user && purpose === 'signup') {
-    const randomPassword = crypto.randomBytes(16).toString('hex');
-    const hash = bcrypt.hashSync(randomPassword, 10);
-    const isEmail = identifier.includes('@');
-    const result = db.prepare(
-      'INSERT INTO users (name, email, phone, password_hash) VALUES (?, ?, ?, ?)'
-    ).run(name || 'New User', isEmail ? identifier : null, isEmail ? null : identifier, hash);
-    user = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
+    const user = await User.findOne({
+      $or: [{ email: identifier.toLowerCase() }, { phone: identifier }],
+      'otpCodes': {
+        $elemMatch: {
+          identifier,
+          code,
+          purpose:   purpose || 'login',
+          used:      false,
+          expiresAt: { $gt: new Date() }
+        }
+      }
+    });
+
+    if (!user) return res.status(400).json({ error: 'Invalid or expired OTP.' });
+
+    // Mark OTP used
+    await User.updateOne(
+      { _id: user._id, 'otpCodes.code': code, 'otpCodes.identifier': identifier },
+      { $set: { 'otpCodes.$.used': true } }
+    );
+
+    const token = signToken({ id: user._id });
+    res.json({ token, user: user.toPublic() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  if (!user) return res.status(404).json({ error: 'No account found. Please sign up first.' });
-  const token = signToken({ id: user.id });
-  res.json({ token, user: publicUser(user) });
 });
 
-// POST /api/auth/forgot-password
-router.post('/forgot-password', (req, res) => {
-  const { identifier } = req.body;
-  if (!identifier) return res.status(400).json({ error: 'Email or phone is required.' });
-  const user = db.prepare('SELECT * FROM users WHERE email = ? OR phone = ?').get(identifier, identifier);
-  if (!user) return res.json({ message: 'If an account exists, a reset code has been sent.' });
-  const code = generateOTP();
-  const expires = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-  db.prepare("INSERT INTO otp_codes (identifier, code, purpose, expires_at) VALUES (?, ?, 'reset', ?)")
-    .run(identifier, code, expires);
-  sendOTP(identifier, code, 'reset');
-  res.json({ message: 'If an account exists, a reset code has been sent.' });
-});
+// ── POST /api/auth/forgot-password ────────
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { identifier } = req.body;
+    if (!identifier) return res.status(400).json({ error: 'Email or phone is required.' });
 
-// POST /api/auth/reset-password
-router.post('/reset-password', (req, res) => {
-  const { identifier, code, newPassword } = req.body;
-  if (!identifier || !code || !newPassword) {
-    return res.status(400).json({ error: 'identifier, code, and newPassword are required.' });
+    const user = await User.findOne({
+      $or: [{ email: identifier.toLowerCase() }, { phone: identifier }]
+    });
+
+    if (!user) return res.json({ message: 'If an account exists, a reset code has been sent.' });
+
+    const code    = generateOTP();
+    const expires = new Date(Date.now() + 15 * 60 * 1000);
+
+    await User.findByIdAndUpdate(user._id, {
+      $push: { otpCodes: { identifier, code, purpose: 'reset', expiresAt: expires } }
+    });
+
+    sendOTP(identifier, code, 'reset');
+    res.json({ message: 'If an account exists, a reset code has been sent.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  if (newPassword.length < 6) {
-    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+});
+
+// ── POST /api/auth/reset-password ─────────
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { identifier, code, newPassword } = req.body;
+    if (!identifier || !code || !newPassword) {
+      return res.status(400).json({ error: 'identifier, code, and newPassword are required.' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    const user = await User.findOne({
+      $or: [{ email: identifier.toLowerCase() }, { phone: identifier }],
+      'otpCodes': {
+        $elemMatch: { identifier, code, purpose: 'reset', used: false, expiresAt: { $gt: new Date() } }
+      }
+    });
+
+    if (!user) return res.status(400).json({ error: 'Invalid or expired reset code.' });
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await User.updateOne(
+      { _id: user._id, 'otpCodes.code': code },
+      {
+        $set: {
+          passwordHash,
+          'otpCodes.$.used': true
+        }
+      }
+    );
+
+    res.json({ message: 'Password reset successfully.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  const otp = db.prepare(
-    "SELECT * FROM otp_codes WHERE identifier = ? AND code = ? AND purpose = 'reset' AND used = 0 ORDER BY id DESC LIMIT 1"
-  ).get(identifier, code);
-  if (!otp) return res.status(400).json({ error: 'Invalid or expired reset code.' });
-  const now = new Date().toISOString();
-  if (otp.expires_at < now) return res.status(400).json({ error: 'Reset code has expired.' });
-  const user = db.prepare('SELECT * FROM users WHERE email = ? OR phone = ?').get(identifier, identifier);
-  if (!user) return res.status(404).json({ error: 'Account not found.' });
-  const hash = bcrypt.hashSync(newPassword, 10);
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, user.id);
-  db.prepare('UPDATE otp_codes SET used = 1 WHERE id = ?').run(otp.id);
-  res.json({ message: 'Password reset successfully.' });
 });
 
-// GET /api/auth/me
-router.get('/me', requireAuth, (req, res) => {
-  res.json({ user: req.user });
+// ── GET /api/auth/me ───────────────────────
+router.get('/me', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select('-passwordHash -otpCodes');
+    if (!user) return res.status(404).json({ error: 'User not found.' });
+    res.json({ user: user.toPublic() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// PUT /api/auth/me
-router.put('/me', requireAuth, (req, res) => {
-  const { name, city, bio, role } = req.body;
-  db.prepare('UPDATE users SET name = COALESCE(?, name), city = COALESCE(?, city), bio = COALESCE(?, bio), role = COALESCE(?, role) WHERE id = ?')
-    .run(name || null, city || null, bio || null, role || null, req.user.id);
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
-  res.json({ user: publicUser(user) });
+// ── PUT /api/auth/me ───────────────────────
+router.put('/me', requireAuth, async (req, res) => {
+  try {
+    const { name, city, bio, role } = req.body;
+    const updates = {};
+    if (name) updates.name = name;
+    if (city) updates.city = city;
+    if (bio  !== undefined) updates.bio  = bio;
+    if (role) updates.role = role;
+
+    const user = await User.findByIdAndUpdate(req.user.id, updates, { new: true });
+    res.json({ user: user.toPublic() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

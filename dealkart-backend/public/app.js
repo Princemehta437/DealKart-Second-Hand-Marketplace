@@ -103,6 +103,9 @@ function showPage(name) {
     document.querySelectorAll('.page').forEach(p => { if (p.id !== 'page-home') p.classList.remove('active'); });
     return;
   }
+  // Close search suggestions when navigating
+  const sugBox = document.getElementById('search-suggestions');
+  if (sugBox) sugBox.style.display = 'none';
 
   if (name === 'home') initHome();
   if (name === 'browse') initBrowse();
@@ -111,6 +114,7 @@ function showPage(name) {
   if (name === 'profile' && window.initProfile) window.initProfile();
   if (name === 'wishlist' && window.initWishlist) window.initWishlist();
   if (name === 'dashboard' && window.initDashboard) window.initDashboard();
+  if (name === 'admin'     && window.initAdmin)     window.initAdmin();
   document.getElementById('mobile-menu').classList.remove('open');
 }
 
@@ -366,7 +370,39 @@ function triggerSearch() {
   }, 50);
 }
 
-function liveSearch(q) { /* reserved for future live suggestions */ }
+// Live search debounce timer
+let _liveSearchTimer = null;
+
+function liveSearch(q) {
+  clearTimeout(_liveSearchTimer);
+  const box = document.getElementById('search-suggestions');
+  if (!q || q.trim().length < 2) {
+    if (box) box.style.display = 'none';
+    return;
+  }
+  _liveSearchTimer = setTimeout(async () => {
+    try {
+      const { suggestions } = await dealkartApi.searchListings(q);
+      if (!suggestions || !suggestions.length) {
+        if (box) box.style.display = 'none';
+        return;
+      }
+      if (box) {
+        box.innerHTML = suggestions.map(s => `
+          <div class="suggestion-item" onclick="openItem('${s.id}');document.getElementById('search-suggestions').style.display='none'">
+            ${s.img ? `<img src="${s.img}" alt="" class="sug-img">` : '<div class="sug-img-ph">📦</div>'}
+            <div class="sug-info">
+              <div class="sug-title">${escapeHtml(s.title)}</div>
+              <div class="sug-meta">${s.category} · ₹${Number(s.price).toLocaleString('en-IN')}</div>
+            </div>
+          </div>`).join('');
+        box.style.display = 'block';
+      }
+    } catch(e) {
+      if (box) box.style.display = 'none';
+    }
+  }, 280);
+}
 
 // ===== ITEM DETAIL =====
 async function openItem(id) {
@@ -430,13 +466,18 @@ function renderItemDetail(item) {
       ${isOwner ? `
         <div class="detail-actions">
           <div style="background:var(--surface);border-radius:var(--radius);padding:0.85rem;font-size:0.9rem;color:var(--text2);text-align:center">This is your own listing.</div>
-          <button class="btn-outline btn-full" onclick="deleteMyListing(${item.id})">🗑 Delete Listing</button>
+          <button class="btn-outline btn-full" onclick="deleteMyListing('${item.id}')">🗑 Delete Listing</button>
         </div>
       ` : `
         <div class="detail-actions">
-          <button class="btn-primary btn-full" onclick="buyNow(${item.id})">🛒 Buy Now — ₹${Number(item.price).toLocaleString('en-IN')}</button>
-          <button class="btn-outline btn-full" onclick="openChat(${item.id})">💬 Message Seller</button>
-          <button class="btn-outline btn-full" onclick="${item.acceptOffers ? `makeOffer(${item.id})` : `showToast('This seller is not accepting offers on this item','error')`}">💰 Make Offer</button>
+          <button class="btn-primary btn-full" style="background:linear-gradient(135deg, #f97316 0%, #ea580c 100%);border:none;font-weight:700;font-size:1.05rem;padding:0.85rem 1.25rem" onclick="buyNow('${item.id}')">⚡ Buy Now — ₹${Number(item.price).toLocaleString('en-IN')}</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
+            <button class="btn-outline" onclick="openChat('${item.id}')">💬 Message</button>
+            <button class="btn-outline" onclick="${item.acceptOffers ? `makeOffer('${item.id}')` : `showToast('This seller is not accepting offers','error')`}">💰 Make Offer</button>
+          </div>
+          <button class="btn-outline btn-full" id="item-detail-wishlist-btn" onclick="toggleWishlist(event,'${item.id}')" style="${isWishlisted ? 'background:rgba(239,68,68,0.1);color:#dc2626;border-color:#fca5a5' : ''}">
+            ${isWishlisted ? '❤️ Wishlisted (Saved)' : '🤍 Add to Wishlist'}
+          </button>
         </div>
       `}
       <div class="detail-info-tabs">
@@ -512,20 +553,51 @@ async function deleteMyListing(id) {
 function buyNow(id) {
   if (!requireLogin('buy this item')) return;
   const item = currentItem;
+  const total = Number(item.price) + 150;
   openModal(`
-    <h3>🛒 Secure Checkout</h3>
-    <p style="margin:0.5rem 0 1.5rem;color:var(--text2)">${escapeHtml(item.title)}</p>
-    <div style="background:var(--surface);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem">
-      <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span>Item Price</span><strong>₹${Number(item.price).toLocaleString('en-IN')}</strong></div>
-      <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;color:var(--text3);font-size:0.9rem"><span>Shipping</span><span>₹150</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;border-top:1px solid var(--border);padding-top:0.75rem;margin-top:0.5rem;color:var(--primary)"><span>Total</span><span>₹${(Number(item.price) + 150).toLocaleString('en-IN')}</span></div>
+    <div style="text-align:left">
+      <h3 style="font-size:1.25rem;margin-bottom:0.25rem">🛒 Amazon / Flipkart Order Summary</h3>
+      <p style="margin-bottom:1rem;color:var(--text2);font-size:0.9rem"><strong>${escapeHtml(item.title)}</strong></p>
+      
+      <div style="background:var(--surface);border-radius:var(--radius);padding:1rem;margin-bottom:1.25rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;font-size:0.9rem"><span>Item Price</span><span>₹${Number(item.price).toLocaleString('en-IN')}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;color:var(--text3);font-size:0.88rem"><span>Shipping & Handling</span><span>₹150</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;border-top:1px solid var(--border);padding-top:0.6rem;margin-top:0.4rem;color:var(--primary)"><span>Total Order Amount</span><span>₹${total.toLocaleString('en-IN')}</span></div>
+      </div>
+
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:var(--radius);padding:0.85rem;margin-bottom:1.25rem;font-size:0.85rem;color:#047857;line-height:1.4">
+        🔒 <strong>DealKart Escrow Protection:</strong> Funds will be safely locked in MongoDB until you receive the item and click <em>"Confirm Receipt"</em> in your profile.
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.65rem">
+        <button class="btn-primary btn-full" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%);border:none;font-weight:700;font-size:1rem;padding:0.85rem" id="demo-buy-btn" onclick="confirmDemoBuy('${item.id}')">
+          ⚡ Instant Demo Purchase (Teacher Mode)
+        </button>
+        <button class="btn-outline btn-full" id="checkout-btn" onclick="confirmBuy('${item.id}')">
+          💳 Pay with Stripe Test Card
+        </button>
+      </div>
+      <p style="font-size:0.75rem;color:var(--text3);margin-top:0.75rem;text-align:center">Click Instant Demo to create live Escrow record in MongoDB immediately.</p>
     </div>
-    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius);padding:0.75rem;margin-bottom:1.25rem;font-size:0.85rem;color:#059669">
-      🔒 Payment held in <strong>escrow</strong> via Stripe — released to seller only after you confirm receipt.
-    </div>
-    <button class="btn-primary btn-full" id="checkout-btn" onclick="confirmBuy(${item.id})">Pay ₹${(Number(item.price) + 150).toLocaleString('en-IN')} Securely</button>
-    <p style="font-size:0.78rem;color:var(--text3);margin-top:0.75rem;text-align:center">You'll be redirected to Stripe's secure checkout page.</p>
   `);
+}
+
+async function confirmDemoBuy(id) {
+  const btn = document.getElementById('demo-buy-btn');
+  if (btn) { btn.textContent = 'Processing Escrow...'; btn.disabled = true; }
+  try {
+    const res = await dealkartApi.demoCheckout(id);
+    closeModal();
+    showToast('🎉 Purchase complete! Payment held in Escrow in MongoDB.', 'success');
+    showPage('profile');
+    setTimeout(() => {
+      const btnPurchases = document.querySelectorAll('.pnav')[2];
+      if (btnPurchases) switchProfileTab('purchases', btnPurchases);
+    }, 300);
+  } catch (e) {
+    if (btn) { btn.textContent = '⚡ Instant Demo Purchase (Teacher Mode)'; btn.disabled = false; }
+    showToast(e.message || 'Could not complete demo purchase', 'error');
+  }
 }
 
 async function confirmBuy(id) {
@@ -535,8 +607,8 @@ async function confirmBuy(id) {
     const { checkoutUrl } = await dealkartApi.checkout(id);
     window.location.href = checkoutUrl;
   } catch (e) {
-    if (btn) { btn.textContent = 'Pay Securely'; btn.disabled = false; }
-    showToast(e.message || 'Could not start checkout. Has STRIPE_SECRET_KEY been configured?', 'error');
+    if (btn) { btn.textContent = '💳 Pay with Stripe Test Card'; btn.disabled = false; }
+    showToast(e.message || 'Could not start Stripe. Try Instant Demo Purchase instead!', 'error');
   }
 }
 
@@ -605,19 +677,30 @@ async function openChat(id) {
 
 // ===== WISHLIST (shared toggle used on cards everywhere) =====
 async function toggleWishlist(event, id) {
-  event.stopPropagation();
+  if (event) event.stopPropagation();
   if (!requireLogin('save items to your wishlist')) return;
   try {
-    if (wishlistIds.includes(id)) {
-      await dealkartApi.removeWishlist(id);
-      wishlistIds = wishlistIds.filter(i => i !== id);
+    const targetId = String(id);
+    const isSaved = wishlistIds.some(i => String(i) === targetId);
+    if (isSaved) {
+      await dealkartApi.removeWishlist(targetId);
+      wishlistIds = wishlistIds.filter(i => String(i) !== targetId);
       showToast('Removed from wishlist');
     } else {
-      await dealkartApi.addWishlist(id);
-      wishlistIds.push(id);
+      await dealkartApi.addWishlist(targetId);
+      wishlistIds.push(targetId);
       showToast('❤️ Saved to wishlist!', 'success');
     }
-    // Refresh whichever grid is visible
+    // Update button on detail page if open
+    const detailBtn = document.getElementById('item-detail-wishlist-btn');
+    if (detailBtn && currentItem && String(currentItem.id) === targetId) {
+      const nowSaved = wishlistIds.some(i => String(i) === targetId);
+      detailBtn.innerHTML = nowSaved ? '❤️ Wishlisted (Saved)' : '🤍 Add to Wishlist';
+      detailBtn.style.background = nowSaved ? 'rgba(239,68,68,0.1)' : '';
+      detailBtn.style.color = nowSaved ? '#dc2626' : '';
+      detailBtn.style.borderColor = nowSaved ? '#fca5a5' : '';
+    }
+    // Refresh active grid
     const active = document.querySelector('.page.active');
     if (active && active.id === 'page-home') renderFeatured(document.querySelector('#home-filter-tabs .ftab.active')?.textContent === 'All' ? 'all' : document.querySelector('#home-filter-tabs .ftab.active')?.textContent);
     if (active && active.id === 'page-browse') loadBrowseListings();

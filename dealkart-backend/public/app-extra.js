@@ -306,8 +306,9 @@ async function confirmReceipt(txId) {
   if (!confirm('Confirm you have received this item? This will release payment to the seller.')) return;
   try {
     await dealkartApi.confirmReceipt(txId);
-    showToast('✅ Receipt confirmed! Funds released to seller.', 'success');
-    loadSoldAndPurchases();
+    showToast('✅ Receipt confirmed! Funds released to seller in MongoDB.', 'success');
+    await loadSoldAndPurchases();
+    setTimeout(() => openReviewModal(txId), 400);
   } catch (e) {
     showToast(e.message || 'Could not confirm receipt', 'error');
   }
@@ -578,4 +579,192 @@ async function submitDispute() {
   } catch (e) {
     showToast(e.message || 'Could not file dispute', 'error');
   }
+}
+
+// ===========================================
+// ADMIN PANEL
+// ===========================================
+let _adminUsersPage    = 1;
+let _adminListingsPage = 1;
+let _adminMessagesPage = 1;
+let _adminInitialized  = false;
+
+async function initAdmin() {
+  // Always reload stats on each visit
+  await loadAdminStats();
+  if (!_adminInitialized) {
+    _adminInitialized = true;
+    // Auto-load users tab data
+    loadAdminUsers(1);
+  }
+}
+window.initAdmin = initAdmin;
+
+function switchAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById('admin-tab-' + tab);
+  if (el) el.classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  if (tab === 'stats')        loadAdminStats();
+  if (tab === 'users')        loadAdminUsers(_adminUsersPage);
+  if (tab === 'listings')     loadAdminListings(_adminListingsPage);
+  if (tab === 'messages')     loadAdminMessages(_adminMessagesPage);
+  if (tab === 'transactions') loadAdminTransactions();
+}
+window.switchAdminTab = switchAdminTab;
+
+async function loadAdminStats() {
+  try {
+    const data = await dealkartApi.adminStats();
+    const c = data.collections || {};
+    const l = data.listings    || {};
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v ?? '—'; };
+    setVal('ak-users',    c.users    ?? 0);
+    setVal('ak-listings', c.listings ?? 0);
+    setVal('ak-messages', c.messages ?? 0);
+    setVal('ak-tx',       c.transactions ?? 0);
+    setVal('ak-reviews',  c.reviews ?? 0);
+    setVal('ak-convs',    c.conversations ?? 0);
+    setVal('ak-active',   l.active ?? 0);
+    setVal('ak-sold',     l.sold   ?? 0);
+
+    const tbody = document.getElementById('admin-collections-body');
+    if (tbody) {
+      const rows = [
+        ['users',         c.users         ?? 0],
+        ['listings',      c.listings      ?? 0],
+        ['conversations', c.conversations ?? 0],
+        ['messages',      c.messages      ?? 0],
+        ['transactions',  c.transactions  ?? 0],
+        ['reviews',       c.reviews       ?? 0],
+        ['disputes',      c.disputes      ?? 0],
+        ['alerts',        c.alerts        ?? 0],
+      ];
+      tbody.innerHTML = rows.map(([name, count], i) => `
+        <tr>
+          <td><code>dealkart.${name}</code></td>
+          <td><strong>${count}</strong></td>
+          <td><span style="color:${count > 0 ? 'var(--success)' : 'var(--text3)'};">${count > 0 ? '✅ Has data' : '⬜ Empty'}</span></td>
+        </tr>`).join('');
+    }
+  } catch (e) {
+    showToast('Could not load admin stats: ' + e.message, 'error');
+  }
+}
+
+async function loadAdminUsers(page = 1) {
+  _adminUsersPage = page;
+  const tbody = document.getElementById('admin-users-body');
+  const countEl = document.getElementById('admin-users-count');
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>`;
+  try {
+    const { users, total, totalPages } = await dealkartApi.adminUsers(page);
+    if (countEl) countEl.textContent = `${total} users`;
+    tbody.innerHTML = users.map((u, i) => `
+      <tr>
+        <td>${(page - 1) * 20 + i + 1}</td>
+        <td><strong>${escapeHtml(u.name)}</strong></td>
+        <td>${escapeHtml(u.email || '—')}</td>
+        <td>${escapeHtml(u.phone || '—')}</td>
+        <td>${escapeHtml(u.city || '—')}</td>
+        <td><span style="background:var(--surface);padding:0.15rem 0.5rem;border-radius:100px;font-size:0.78rem">${u.role}</span></td>
+        <td>${u.verified ? '<span style="color:var(--success)">✅ Yes</span>' : '<span style="color:var(--text3)">No</span>'}</td>
+        <td style="font-size:0.78rem;color:var(--text3)">${new Date(u.createdAt).toLocaleDateString('en-IN')}</td>
+      </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text3)">No users yet.</td></tr>`;
+    renderAdminPagination('admin-users-pagination', page, totalPages, 'loadAdminUsers');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="8" style="color:var(--danger);text-align:center;padding:1rem">${e.message}</td></tr>`;
+  }
+}
+window.loadAdminUsers = loadAdminUsers;
+
+async function loadAdminListings(page = 1) {
+  _adminListingsPage = page;
+  const tbody = document.getElementById('admin-listings-body');
+  const countEl = document.getElementById('admin-listings-count');
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>`;
+  try {
+    const { listings, total, totalPages } = await dealkartApi.adminListings(page);
+    if (countEl) countEl.textContent = `${total} listings`;
+    const statusColor = { active: 'var(--success)', sold: 'var(--warning)', paused: 'var(--text3)', deleted: 'var(--danger)' };
+    tbody.innerHTML = listings.map((l, i) => `
+      <tr onclick="openItem('${l.id}')" style="cursor:pointer">
+        <td>${(page - 1) * 20 + i + 1}</td>
+        <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><strong>${escapeHtml(l.title)}</strong></td>
+        <td>${l.category}</td>
+        <td>${l.condition}</td>
+        <td>₹${Number(l.price).toLocaleString('en-IN')}</td>
+        <td>${escapeHtml(l.location || '—')}</td>
+        <td><span style="color:${statusColor[l.status]||'var(--text2)'};font-weight:600">${l.status}</span></td>
+        <td>${l.views}</td>
+        <td style="font-size:0.82rem">${escapeHtml(l.sellerName || '—')}</td>
+        <td style="font-size:0.78rem;color:var(--text3)">${new Date(l.createdAt).toLocaleDateString('en-IN')}</td>
+      </tr>`).join('') || `<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--text3)">No listings yet.</td></tr>`;
+    renderAdminPagination('admin-listings-pagination', page, totalPages, 'loadAdminListings');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="10" style="color:var(--danger);text-align:center;padding:1rem">${e.message}</td></tr>`;
+  }
+}
+window.loadAdminListings = loadAdminListings;
+
+async function loadAdminMessages(page = 1) {
+  _adminMessagesPage = page;
+  const tbody = document.getElementById('admin-messages-body');
+  const countEl = document.getElementById('admin-messages-count');
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>`;
+  try {
+    const { messages, total, totalPages } = await dealkartApi.adminMessages(page);
+    if (countEl) countEl.textContent = `${total} messages`;
+    tbody.innerHTML = messages.map((m, i) => `
+      <tr>
+        <td>${(page - 1) * 30 + i + 1}</td>
+        <td style="font-size:0.85rem"><strong>${escapeHtml(m.senderName || '?')}</strong><br><span style="color:var(--text3);font-size:0.75rem">${escapeHtml(m.senderEmail || '')}</span></td>
+        <td><span style="background:${m.type==='offer'?'rgba(245,158,11,0.15)':'var(--surface)'};padding:0.15rem 0.5rem;border-radius:100px;font-size:0.78rem">${m.type}</span></td>
+        <td style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(m.body || '')}</td>
+        <td style="font-size:0.82rem;color:var(--text2)">${escapeHtml(m.listingTitle || '—')}</td>
+        <td style="font-size:0.78rem;color:var(--text3)">${formatTime(m.createdAt)}</td>
+      </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3)">No messages yet.</td></tr>`;
+    renderAdminPagination('admin-messages-pagination', page, totalPages, 'loadAdminMessages');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);text-align:center;padding:1rem">${e.message}</td></tr>`;
+  }
+}
+window.loadAdminMessages = loadAdminMessages;
+
+async function loadAdminTransactions() {
+  const tbody = document.getElementById('admin-tx-body');
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text3)">Loading...</td></tr>`;
+  try {
+    const { transactions } = await dealkartApi.adminTransactions();
+    const statusColor = { pending: 'var(--text3)', escrow: 'var(--warning)', completed: 'var(--success)', refunded: 'var(--primary)', disputed: 'var(--danger)' };
+    tbody.innerHTML = transactions.map((t, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td style="font-size:0.85rem">${escapeHtml(t.listingTitle || '—')}</td>
+        <td>${escapeHtml(t.buyerName  || '—')}</td>
+        <td>${escapeHtml(t.sellerName || '—')}</td>
+        <td>₹${Number(t.amount).toLocaleString('en-IN')}</td>
+        <td><span style="color:${statusColor[t.status]||'var(--text2)'};font-weight:600">${t.status}</span></td>
+        <td style="font-size:0.78rem;color:var(--text3)">${new Date(t.createdAt).toLocaleDateString('en-IN')}</td>
+      </tr>`).join('') || `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text3)">No transactions yet.</td></tr>`;
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger);text-align:center;padding:1rem">${e.message}</td></tr>`;
+  }
+}
+window.loadAdminTransactions = loadAdminTransactions;
+
+function renderAdminPagination(containerId, page, totalPages, fnName) {
+  const el = document.getElementById(containerId);
+  if (!el || totalPages <= 1) { if (el) el.innerHTML = ''; return; }
+  el.innerHTML = `
+    <button onclick="${fnName}(${page - 1})" ${page <= 1 ? 'disabled' : ''}>← Prev</button>
+    <span>Page ${page} of ${totalPages}</span>
+    <button onclick="${fnName}(${page + 1})" ${page >= totalPages ? 'disabled' : ''}>Next →</button>`;
 }

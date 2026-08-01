@@ -1,79 +1,112 @@
 // ===========================================
-// Wishlist & saved-search alert routes
+// Wishlist Routes — MongoDB / Mongoose Edition
+// Uses embedded wishlist array in User model
 // ===========================================
-const express = require('express');
-const db = require('../db/db').adapter;
+const express  = require('express');
+const User     = require('../models/User');
+const Listing  = require('../models/Listing');
+const Alert    = require('../models/Alert');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-function attachImages(listing) {
-  const images = db.prepare('SELECT url FROM listing_images WHERE listing_id = ? ORDER BY position ASC').all(listing.id);
-  return { ...listing, acceptOffers: !!listing.accept_offers, images: images.map(i => i.url), img: images[0] ? images[0].url : null };
+function formatListing(l) {
+  return {
+    id:           l._id,
+    title:        l.title,
+    category:     l.category,
+    condition:    l.condition,
+    price:        l.price,
+    original:     l.originalPrice,
+    location:     l.location,
+    images:       l.images || [],
+    img:          (l.images && l.images[0]) || null,
+    acceptOffers: l.acceptOffers,
+    co2:          l.co2Estimate,
+    status:       l.status,
+    seller: l.seller ? {
+      id:          l.seller._id,
+      name:        l.seller.name,
+      verified:    l.seller.verified,
+      avatarColor: l.seller.avatarColor
+    } : null
+  };
 }
 
-// ===========================================
-// GET /api/wishlist - current user's saved items
-// ===========================================
-router.get('/', requireAuth, (req, res) => {
-  const rows = db.prepare(`
-    SELECT l.* FROM wishlist w
-    JOIN listings l ON l.id = w.listing_id
-    WHERE w.user_id = ?
-    ORDER BY w.created_at DESC
-  `).all(req.user.id);
-  res.json({ listings: rows.map(attachImages) });
-});
-
-// ===========================================
-// POST /api/wishlist/:listingId - add to wishlist
-// ===========================================
-router.post('/:listingId', requireAuth, (req, res) => {
-  const listing = db.prepare('SELECT id FROM listings WHERE id = ?').get(req.params.listingId);
-  if (!listing) return res.status(404).json({ error: 'Listing not found.' });
-
+// ── GET /api/wishlist ──────────────────────
+router.get('/', requireAuth, async (req, res) => {
   try {
-    db.prepare('INSERT INTO wishlist (user_id, listing_id) VALUES (?, ?)').run(req.user.id, listing.id);
-  } catch (e) {
-    // already exists (UNIQUE constraint) - treat as success
+    const user = await User.findById(req.user.id)
+      .populate({
+        path: 'wishlist',
+        populate: { path: 'seller', select: 'name verified avatarColor' }
+      })
+      .lean();
+
+    res.json({ listings: (user.wishlist || []).map(formatListing) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  res.json({ message: 'Added to wishlist.' });
 });
 
-// ===========================================
-// DELETE /api/wishlist/:listingId - remove from wishlist
-// ===========================================
-router.delete('/:listingId', requireAuth, (req, res) => {
-  db.prepare('DELETE FROM wishlist WHERE user_id = ? AND listing_id = ?').run(req.user.id, req.params.listingId);
-  res.json({ message: 'Removed from wishlist.' });
+// ── GET /api/wishlist/alerts/all ──────────
+// Must be before /:listingId to avoid "alerts" being treated as an ID
+router.get('/alerts/all', requireAuth, async (req, res) => {
+  try {
+    const alerts = await Alert.find({ user: req.user.id }).sort({ createdAt: -1 }).lean();
+    res.json({ alerts: alerts.map(a => ({ id: a._id, keyword: a.keyword, createdAt: a.createdAt })) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// ===========================================
-// GET /api/wishlist/alerts/all - saved keyword alerts
-// ===========================================
-router.get('/alerts/all', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM alerts WHERE user_id = ? ORDER BY created_at DESC').all(req.user.id);
-  res.json({ alerts: rows });
+// ── POST /api/wishlist/alerts ──────────────
+router.post('/alerts', requireAuth, async (req, res) => {
+  try {
+    const { keyword } = req.body;
+    if (!keyword || !keyword.trim()) return res.status(400).json({ error: 'keyword is required.' });
+    const alert = await Alert.create({ user: req.user.id, keyword: keyword.trim() });
+    res.status(201).json({ alert: { id: alert._id, keyword: alert.keyword } });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// ===========================================
-// POST /api/wishlist/alerts - create keyword alert
-// body: { keyword }
-// ===========================================
-router.post('/alerts', requireAuth, (req, res) => {
-  const { keyword } = req.body;
-  if (!keyword || !keyword.trim()) return res.status(400).json({ error: 'keyword is required.' });
-
-  const result = db.prepare('INSERT INTO alerts (user_id, keyword) VALUES (?, ?)').run(req.user.id, keyword.trim());
-  res.status(201).json({ alert: { id: result.lastInsertRowid, keyword: keyword.trim() } });
+// ── DELETE /api/wishlist/alerts/:id ───────
+router.delete('/alerts/:id', requireAuth, async (req, res) => {
+  try {
+    await Alert.findOneAndDelete({ _id: req.params.id, user: req.user.id });
+    res.json({ message: 'Alert removed.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// ===========================================
-// DELETE /api/wishlist/alerts/:id
-// ===========================================
-router.delete('/alerts/:id', requireAuth, (req, res) => {
-  db.prepare('DELETE FROM alerts WHERE id = ? AND user_id = ?').run(req.params.id, req.user.id);
-  res.json({ message: 'Alert removed.' });
+// ── POST /api/wishlist/:listingId ──────────
+router.post('/:listingId', requireAuth, async (req, res) => {
+  try {
+    const listing = await Listing.findById(req.params.listingId);
+    if (!listing) return res.status(404).json({ error: 'Listing not found.' });
+
+    await User.findByIdAndUpdate(req.user.id, {
+      $addToSet: { wishlist: listing._id }
+    });
+    res.json({ message: 'Added to wishlist.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── DELETE /api/wishlist/:listingId ───────
+router.delete('/:listingId', requireAuth, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.user.id, {
+      $pull: { wishlist: req.params.listingId }
+    });
+    res.json({ message: 'Removed from wishlist.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;
