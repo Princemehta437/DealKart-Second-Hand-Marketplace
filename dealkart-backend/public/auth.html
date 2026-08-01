@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealKart — Sign In / Sign Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#4f46e5;--pd:#3730a3;--pl:#818cf8;--pp:#c7d2fe;
+  --s:#06b6d4;--g:#10b981;--warn:#f59e0b;--err:#ef4444;
+  --bg:#f8f7ff;--bg2:#fff;--sur:#f1f0fb;--bdr:#e5e4f0;
+  --tx:#1a1a2e;--tx2:#4a4a6a;--tx3:#8888aa;
+  --r:14px;--rl:24px;
+}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;color:var(--tx);overflow-x:hidden}
+body{background:#0d0b1e;display:flex;min-height:100vh}
+
+/* ── 3-D CANVAS BACKGROUND ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── SPLIT LAYOUT ── */
+.auth-wrap{display:flex;width:100%;min-height:100vh;position:relative;z-index:1}
+
+/* LEFT PANEL */
+.left-panel{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:3rem 4rem;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(79,70,229,.15) 0%,rgba(6,182,212,.08) 100%);
+}
+.left-panel::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);
+  z-index:-1;
+}
+.lp-logo{display:flex;align-items:center;gap:.6rem;font-size:1.8rem;font-weight:800;color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:3rem}
+.lp-logo .logo-icon{font-size:2rem}
+.lp-logo span{color:var(--pl)}
+.lp-headline{font-size:clamp(2rem,3.5vw,3rem);font-weight:800;color:#fff;line-height:1.1;margin-bottom:1.25rem;font-family:'Space Grotesk',sans-serif}
+.lp-headline .accent{background:linear-gradient(135deg,#818cf8,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lp-sub{font-size:1rem;color:#94a3b8;line-height:1.7;margin-bottom:2.5rem;max-width:380px}
+.features{display:flex;flex-direction:column;gap:1rem}
+.feat{display:flex;align-items:center;gap:.85rem}
+.feat-icon{width:40px;height:40px;border-radius:12px;background:rgba(79,70,229,.2);border:1px solid rgba(129,140,248,.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.feat-text strong{display:block;font-size:.9rem;color:#e2e8f0;margin-bottom:.1rem}
+.feat-text span{font-size:.8rem;color:#64748b}
+.stats-row{display:flex;gap:2rem;margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06)}
+.stat strong{display:block;font-size:1.4rem;font-weight:800;color:#818cf8;font-family:'Space Grotesk',sans-serif}
+.stat small{font-size:.75rem;color:#64748b}
+
+/* floating items left panel */
+.float-items{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fi{position:absolute;font-size:1.8rem;opacity:.12;animation:floatItem 10s ease-in-out infinite}
+.fi:nth-child(1){top:10%;left:5%;animation-delay:0s}
+.fi:nth-child(2){top:25%;right:8%;animation-delay:2s}
+.fi:nth-child(3){top:50%;left:3%;animation-delay:4s}
+.fi:nth-child(4){bottom:30%;right:5%;animation-delay:1s}
+.fi:nth-child(5){bottom:10%;left:20%;animation-delay:3s}
+@keyframes floatItem{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(10deg)}}
+
+/* RIGHT PANEL */
+.right-panel{
+  width:520px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(40px);
+  border-left:1px solid rgba(255,255,255,.06);
+  padding:2rem;
+}
+.auth-box{width:100%;max-width:420px}
+.auth-tabs{display:flex;background:rgba(255,255,255,.05);border-radius:var(--rl);padding:5px;margin-bottom:2rem;border:1px solid rgba(255,255,255,.08)}
+.auth-tab{flex:1;padding:.65rem;text-align:center;border-radius:18px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s;color:#64748b;border:none;background:none}
+.auth-tab.active{background:#fff;color:var(--p);box-shadow:0 4px 20px rgba(79,70,229,.2)}
+
+/* FORM PANEL */
+.form-panel{display:none;animation:fadeUp .4s ease}
+.form-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.form-title{font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:.4rem;font-family:'Space Grotesk',sans-serif}
+.form-sub{font-size:.87rem;color:#64748b;margin-bottom:1.75rem}
+
+/* method toggle */
+.method-toggle{display:flex;gap:.5rem;margin-bottom:1.5rem}
+.meth-btn{flex:1;padding:.55rem;border-radius:10px;border:1.5px solid rgba(255,255,255,.1);background:transparent;color:#64748b;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.meth-btn.active{border-color:var(--pl);background:rgba(79,70,229,.12);color:var(--pl)}
+
+/* input group */
+.input-group{position:relative;margin-bottom:1.1rem}
+.input-group label{display:block;font-size:.8rem;font-weight:600;color:#94a3b8;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em}
+.input-wrap{position:relative}
+.input-wrap .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none}
+.input-wrap input{
+  width:100%;padding:.85rem 1rem .85rem 2.75rem;
+  background:rgba(255,255,255,.06);
+  border:1.5px solid rgba(255,255,255,.1);
+  border-radius:12px;font-size:.92rem;color:#fff;outline:none;
+  transition:all .3s;font-family:inherit;
+}
+.input-wrap input::placeholder{color:#475569}
+.input-wrap input:focus{border-color:var(--pl);background:rgba(79,70,229,.08);box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+.input-wrap .toggle-pw{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:#64748b;cursor:pointer;font-size:.9rem;padding:2px}
+.input-hint{font-size:.75rem;color:#ef4444;margin-top:.25rem;display:none}
+.input-hint.show{display:block}
+
+/* phone flag */
+.phone-prefix{display:flex;gap:.5rem}
+.flag-select{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;color:#fff;padding:.85rem .75rem;font-size:.85rem;outline:none;width:90px;flex-shrink:0;cursor:pointer}
+
+/* password strength */
+.pw-strength{margin-top:.5rem;display:none}
+.pw-strength.show{display:block}
+.pw-bars{display:flex;gap:3px;margin-bottom:.3rem}
+.pw-bar{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,.08);transition:background .3s}
+.pw-label{font-size:.72rem;color:#64748b}
+
+/* OTP */
+.otp-wrap{display:flex;gap:.5rem;justify-content:center;margin-bottom:1.5rem}
+.otp-input{width:50px;height:56px;text-align:center;font-size:1.3rem;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;outline:none;transition:all .3s;font-family:'Space Grotesk',sans-serif}
+.otp-input:focus{border-color:var(--pl);background:rgba(79,70,229,.12);box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+.otp-input.filled{border-color:var(--g)}
+
+/* forgot */
+.forgot-link{float:right;font-size:.8rem;color:var(--pl);background:none;border:none;cursor:pointer;font-family:inherit;margin-top:-.5rem;margin-bottom:.75rem}
+.forgot-link:hover{text-decoration:underline}
+
+/* checkbox */
+.check-row{display:flex;align-items:flex-start;gap:.65rem;margin-bottom:1.25rem}
+.check-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--p);margin-top:2px;flex-shrink:0;cursor:pointer}
+.check-row label{font-size:.82rem;color:#64748b;cursor:pointer}
+.check-row a{color:var(--pl)}
+
+/* SUBMIT BUTTON — 3D Glow */
+.btn-auth{
+  width:100%;padding:1rem;border:none;border-radius:14px;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  font-family:'Space Grotesk',sans-serif;
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#4f46e5,#7c3aed);
+  color:#fff;
+  box-shadow:0 8px 32px rgba(79,70,229,.4),0 2px 0 rgba(255,255,255,.15) inset;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  transform:translateY(0);letter-spacing:.02em;
+}
+.btn-auth::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  border-radius:14px;
+}
+.btn-auth::after{
+  content:'';position:absolute;bottom:-50%;left:50%;
+  width:100%;height:100%;
+  background:radial-gradient(ellipse,rgba(255,255,255,.2),transparent 70%);
+  transform:translateX(-50%);
+  transition:opacity .3s;opacity:0;
+}
+.btn-auth:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 48px rgba(79,70,229,.5),0 2px 0 rgba(255,255,255,.2) inset;
+}
+.btn-auth:hover::after{opacity:1}
+.btn-auth:active{transform:translateY(0);box-shadow:0 4px 16px rgba(79,70,229,.3)}
+.btn-auth .btn-shine{
+  position:absolute;top:-50%;left:-100%;width:60%;height:200%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  transform:skewX(-20deg);animation:shine 3s ease-in-out infinite;
+}
+@keyframes shine{0%,100%{left:-100%}50%{left:150%}}
+.btn-auth .btn-text{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-auth.loading .btn-text{opacity:0}
+.btn-auth .spinner{position:absolute;width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;top:50%;left:50%;transform:translate(-50%,-50%);display:none}
+.btn-auth.loading .spinner{display:block}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* divider */
+.divider{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0;color:#334155;font-size:.8rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06)}
+
+/* social buttons */
+.social-row{display:flex;gap:.65rem}
+.social-btn{
+  flex:1;padding:.7rem;border-radius:12px;
+  background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.08);
+  color:#e2e8f0;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  font-family:inherit;
+}
+.social-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);transform:translateY(-2px)}
+.social-btn img{width:18px;height:18px}
+
+/* switch */
+.switch-text{text-align:center;margin-top:1.5rem;font-size:.85rem;color:#64748b}
+.switch-text button{background:none;border:none;color:var(--pl);font-weight:600;cursor:pointer;font-family:inherit;font-size:.85rem}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:9999;
+  padding:.85rem 1.4rem;border-radius:14px;
+  font-size:.88rem;font-weight:500;max-width:340px;
+  transform:translateY(60px) scale(.95);opacity:0;
+  transition:all .35s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;gap:.6rem;
+}
+.toast.show{transform:translateY(0) scale(1);opacity:1}
+.toast.ok{background:rgba(16,185,129,.95);color:#fff}
+.toast.err{background:rgba(239,68,68,.95);color:#fff}
+.toast.info{background:rgba(79,70,229,.95);color:#fff}
+
+/* FORGOT PASSWORD overlay */
+.forgot-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+}
+.forgot-overlay.open{display:flex}
+.forgot-box{
+  background:#1e1b4b;border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;padding:2.5rem;width:420px;max-width:90vw;
+  position:relative;box-shadow:0 40px 80px rgba(0,0,0,.5);
+  animation:modalIn .4s cubic-bezier(.4,0,.2,1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.forgot-close{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.08);border:none;color:#94a3b8;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.fp-step{display:none}
+.fp-step.active{display:block;animation:fadeUp .35s ease}
+.fp-icon{font-size:3rem;text-align:center;margin-bottom:1rem}
+.fp-title{font-size:1.3rem;font-weight:800;color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:.4rem}
+.fp-sub{font-size:.87rem;color:#64748b;margin-bottom:1.5rem}
+.resend-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.resend-row span{font-size:.82rem;color:#64748b}
+.resend-btn{background:none;border:none;color:var(--pl);font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* SUCCESS state */
+.success-card{text-align:center;padding:1.5rem 0}
+.success-anim{
+  width:70px;height:70px;border-radius:50%;
+  background:linear-gradient(135deg,var(--g),#059669);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;margin:0 auto 1.25rem;
+  animation:successPop .5s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 8px 24px rgba(16,185,129,.4);
+}
+@keyframes successPop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* progress bar */
+.progress-bar{
+  width:100%;height:3px;background:rgba(255,255,255,.06);
+  border-radius:100px;margin-bottom:1.75rem;overflow:hidden;display:none;
+}
+.progress-bar.show{display:block}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--s));border-radius:100px;transition:width .5s ease;width:0}
+
+/* step indicator */
+.step-dots{display:flex;gap:.4rem;justify-content:center;margin-bottom:1.5rem}
+.sdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.1);transition:all .3s}
+.sdot.active{background:var(--pl);width:24px;border-radius:4px}
+.sdot.done{background:var(--g)}
+
+/* responsive */
+@media(max-width:900px){
+  .left-panel{display:none}
+  .right-panel{width:100%;border:none;padding:1.5rem}
+}
+@media(max-width:480px){
+  .right-panel{padding:1rem}
+  .auth-box{max-width:100%}
+  .otp-input{width:42px;height:48px;font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- 3D CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<div class="auth-wrap">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="float-items">
+      <div class="fi">📱</div><div class="fi">🚲</div>
+      <div class="fi">👟</div><div class="fi">💻</div><div class="fi">🎸</div>
+    </div>
+    <div class="lp-logo"><span class="logo-icon">♻</span>Deal<span>Kart</span></div>
+    <h1 class="lp-headline">The Smarter Way to<br><span class="accent">Buy & Sell</span><br>Pre-Loved Items</h1>
+    <p class="lp-sub">Join India's most trusted second-hand marketplace. Save money, reduce waste, and discover amazing deals near you.</p>
+    <div class="features">
+      <div class="feat"><div class="feat-icon">🔒</div><div class="feat-text"><strong>100% Secure Payments</strong><span>Escrow protection on every transaction</span></div></div>
+      <div class="feat"><div class="feat-icon">✅</div><div class="feat-text"><strong>Verified Sellers</strong><span>ID-checked sellers you can trust</span></div></div>
+      <div class="feat"><div class="feat-icon">🌱</div><div class="feat-text"><strong>Carbon Neutral</strong><span>Every purchase saves CO₂ vs buying new</span></div></div>
+      <div class="feat"><div class="feat-icon">⚡</div><div class="feat-text"><strong>Instant Payouts</strong><span>Get paid the moment buyer confirms receipt</span></div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><strong>45K+</strong><small>Items Listed</small></div>
+      <div class="stat"><strong>12K+</strong><small>Happy Users</small></div>
+      <div class="stat"><strong>₹2.1Cr</strong><small>Community Saved</small></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="auth-box">
+      <!-- TABS -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- ========== LOGIN PANEL ========== -->
+      <div class="form-panel active" id="panel-login">
+        <h2 class="form-title">Welcome back 👋</h2>
+        <p class="form-sub">Sign in to your DealKart account</p>
+
+        <!-- Method toggle -->
+        <div class="method-toggle" id="login-method-toggle">
+          <button class="meth-btn active" onclick="setLoginMethod('email',this)">✉️ Email</button>
+          <button class="meth-btn" onclick="setLoginMethod('phone',this)">📱 Mobile</button>
+        </div>
+
+        <!-- Email login -->
+        <div id="login-email-fields">
+          <div class="input-group">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉️</span>
+              <input type="email" id="login-email" placeholder="you@example.com" oninput="clearErr('login-email-err')">
+            </div>
+            <div class="input-hint" id="login-email-err">Please enter a valid email address</div>
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-pw" placeholder="Enter your password" oninput="clearErr('login-pw-err')">
+              <button class="toggle-pw" onclick="togglePw('login-pw',this)" type="button">👁</button>
+            </div>
+            <div class="input-hint" id="login-pw-err">Password must be at least 6 characters</div>
+          </div>
+        </div>
+
+        <!-- Phone login -->
+        <div id="login-phone-fields" style="display:none">
+          <div class="input-group">
+            <label>Mobile Number</label>
+            <div class="phone-prefix">
+              <select class="flag-select" id="login-flag">
+                <option value="+91">🇮🇳 +91</option>
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+44">🇬🇧 +44</option>
+                <option value="+971">🇦🇪 +971</option>
+              </select>
+              <div class="input-wrap" style="flex:1">
+                <span class="input-icon">📱</span>
+                <input type="tel" id="login-phone" placeholder="98765 43210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'');clearErr('login-phone-err')">
+              </div>
+            </div>
+            <div class="input-hint" id="login-phone-err">Please enter a valid 10-digit number</div>
+          </div>
+          <div id="login-otp-section" style="display:none">
+            <label style="font-size:.8rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.75rem">Enter OTP sent to your mobile</label>
+            <div class="otp-wrap" id="login-otp-wrap"></div>
+            <div class="resend-row"><span>Didn't receive? <span id="login-countdown" style="color:var(--pl)">Resend in 30s</span></span><button class="resend-btn" id="login-resend" onclick="resendOTP('login')" style="display:none">Resend OTP</button></div>
+          </div>
+        </div>
+
+        <button class="forgot-link" onclick="openForgot()">Forgot password?</button>
+
+        <div class="check-row">
+          <input type="checkbox" id="remember-me" checked>
+          <label for="remember-me">Keep me signed in for 30 days</label>
+        </div>
+
+        <button class="btn-auth" id="login-btn" onclick="handleLogin()">
+          <div class="btn-shine"></div>
+          <div class="btn-text">🚀 Sign In to DealKart</div>
+          <div class="spinner"></div>
+        </button>
+
+        <div class="divider">or continue with</div>
+        <div class="social-row">
+          <button class="social-btn" onclick="socialAuth('Google')">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+          <button class="social-btn" onclick="socialAuth('Facebook')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </button>
+        </div>
+        <div class="switch-text">Don't have an account? <button onclick="switchTab('signup')">Create one free →</button></div>
+      </div>
+
+      <!-- ========== SIGNUP PANEL ========== -->
+      <div class="form-panel" id="panel-signup">
+        <!-- Step dots -->
+        <div class="step-dots">
+          <div class="sdot active" id="dot1"></div>
+          <div class="sdot" id="dot2"></div>
+          <div class="sdot" id="dot3"></div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-bar show" id="signup-progress"><div class="progress-fill" id="progress-fill" style="width:33%"></div></div>
+
+        <!-- Step 1: Identity -->
+        <div class="fp-step active" id="su-step1">
+          <h2 class="form-title">Create Account ✨</h2>
+          <p class="form-sub">How would you like to sign up?</p>
+          <div class="method-toggle">
+            <button class="meth-btn active" onclick="setSignupMethod('email',this)">✉️ Email</button>
+            <button class="meth-btn" onclick="setSignupMethod('phone',this)">📱 Mobile</button>
+          </div>
+          <div id="su-email-fields">
+            <div class="input-group">
+              <label>Full Name</label>
+              <div class="input-wrap"><span class="input-icon">👤</span><input type="text" id="su-name" placeholder="Arjun Sharma" oninput="clearErr('su-name-err')"></div>
+              <div class="input-hint" id="su-name-err">Please enter your full name</div>
+            </div>
+            <div class="input-group">
+              <label>Email Address</label>
+              <div class="input-wrap"><span class="input-icon">✉️</span><input type="email" id="su-email" placeholder="you@example.com" oninput="clearErr('su-email-err')"></div>
+              <div class="input-hint" id="su-email-err">Please enter a valid email</div>
+            </div>
+          </div>
+          <div id="su-phone-fields" style="display:none">
+            <div class="input-group">
+              <label>Full Name</label>
+              <div class="input-wrap"><span class="input-icon">👤</span><input type="text" id="su-name-p" placeholder="Arjun Sharma" oninput="clearErr('su-namep-err')"></div>
+              <div class="input-hint" id="su-namep-err">Please enter your full name</div>
+            </div>
+            <div class="input-group">
+              <label>Mobile Number</label>
+              <div class="phone-prefix">
+                <select class="flag-select" id="su-flag"><option value="+91">🇮🇳 +91</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option></select>
+                <div class="input-wrap" style="flex:1"><span class="input-icon">📱</span><input type="tel" id="su-phone" placeholder="98765 43210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'');clearErr('su-phone-err')"></div>
+              </div>
+              <div class="input-hint" id="su-phone-err">Please enter a valid 10-digit number</div>
+            </div>
+          </div>
+          <button class="btn-auth" onclick="suStep1Next()"><div class="btn-shine"></div><div class="btn-text">Continue →</div><div class="spinner"></div></button>
+          <div class="divider">or sign up with</div>
+          <div class="social-row">
+            <button class="social-btn" onclick="socialAuth('Google')"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Google</button>
+            <button class="social-btn" onclick="socialAuth('Facebook')"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook</button>
+          </div>
+          <div class="switch-text">Already have an account? <button onclick="switchTab('login')">Sign in →</button></div>
+        </div>
+
+        <!-- Step 2: Password + OTP -->
+        <div class="fp-step" id="su-step2">
+          <h2 class="form-title">Secure Your Account 🔐</h2>
+          <p class="form-sub" id="su-step2-sub">Create a strong password</p>
+          <div id="su-pw-section">
+            <div class="input-group">
+              <label>Password</label>
+              <div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="su-pw" placeholder="Create a strong password" oninput="checkPwStrength(this.value)"><button class="toggle-pw" onclick="togglePw('su-pw',this)" type="button">👁</button></div>
+            </div>
+            <div class="pw-strength show" id="pw-strength">
+              <div class="pw-bars"><div class="pw-bar" id="pb1"></div><div class="pw-bar" id="pb2"></div><div class="pw-bar" id="pb3"></div><div class="pw-bar" id="pb4"></div></div>
+              <div class="pw-label" id="pw-label">Enter a password</div>
+            </div>
+            <div class="input-group" style="margin-top:1rem">
+              <label>Confirm Password</label>
+              <div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="su-pw2" placeholder="Repeat your password" oninput="clearErr('su-pw-err')"><button class="toggle-pw" onclick="togglePw('su-pw2',this)" type="button">👁</button></div>
+              <div class="input-hint" id="su-pw-err">Passwords don't match</div>
+            </div>
+          </div>
+          <div id="su-otp-section" style="display:none">
+            <p style="font-size:.85rem;color:#94a3b8;margin-bottom:1rem" id="otp-sent-msg"></p>
+            <label style="font-size:.8rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:.75rem">Enter 6-digit OTP</label>
+            <div class="otp-wrap" id="su-otp-wrap"></div>
+            <div class="resend-row"><span style="font-size:.82rem;color:#64748b">Resend in <span id="su-countdown" style="color:var(--pl)">30s</span></span><button class="resend-btn" id="su-resend-btn" style="display:none" onclick="resendOTP('su')">Resend OTP</button></div>
+          </div>
+          <div style="display:flex;gap:.6rem;margin-top:1rem">
+            <button class="btn-auth" style="flex:0 0 auto;padding:.85rem 1.2rem;background:rgba(255,255,255,.06);box-shadow:none" onclick="suGoBack()"><div class="btn-text" style="color:#94a3b8">← Back</div></button>
+            <button class="btn-auth" style="flex:1" onclick="suStep2Next()"><div class="btn-shine"></div><div class="btn-text" id="step2-btn-text">Verify & Continue →</div><div class="spinner"></div></button>
+          </div>
+        </div>
+
+        <!-- Step 3: Profile -->
+        <div class="fp-step" id="su-step3">
+          <h2 class="form-title">Almost There! 🎉</h2>
+          <p class="form-sub">Tell us a bit about yourself</p>
+          <div class="input-group">
+            <label>City / Location</label>
+            <div class="input-wrap"><span class="input-icon">📍</span><input type="text" id="su-city" placeholder="Mumbai, Maharashtra"></div>
+          </div>
+          <div class="input-group">
+            <label>I'm primarily a</label>
+            <div style="display:flex;gap:.5rem">
+              <button class="meth-btn active" id="role-buyer" onclick="setRole('buyer')">🛍️ Buyer</button>
+              <button class="meth-btn" id="role-seller" onclick="setRole('seller')">📦 Seller</button>
+              <button class="meth-btn" id="role-both" onclick="setRole('both')">⚡ Both</button>
+            </div>
+          </div>
+          <div class="check-row" style="margin-top:.75rem">
+            <input type="checkbox" id="terms" checked>
+            <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="marketing">
+            <label for="marketing">Send me deals, tips, and marketplace updates</label>
+          </div>
+          <button class="btn-auth" onclick="createAccount()"><div class="btn-shine"></div><div class="btn-text">✨ Create My Account</div><div class="spinner"></div></button>
+        </div>
+
+        <!-- Step 4: Success -->
+        <div class="fp-step" id="su-step4">
+          <div class="success-card">
+            <div class="success-anim">✓</div>
+            <h2 style="font-size:1.4rem;font-weight:800;color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:.5rem">You're In! 🎉</h2>
+            <p style="font-size:.9rem;color:#64748b;margin-bottom:1.5rem">Welcome to DealKart. Your account has been created successfully.</p>
+            <button class="btn-auth" onclick="goToMarketplace()"><div class="btn-shine"></div><div class="btn-text">Explore Marketplace →</div><div class="spinner"></div></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD OVERLAY -->
+<div class="forgot-overlay" id="forgot-overlay" onclick="closeForgotCheck(event)">
+  <div class="forgot-box" id="forgot-box">
+    <button class="forgot-close" onclick="closeForgot()">✕</button>
+
+    <div class="fp-step active" id="fp-step1">
+      <div class="fp-icon">🔑</div>
+      <h3 class="fp-title">Forgot Password?</h3>
+      <p class="fp-sub">No worries! Enter your email or mobile to reset your password.</p>
+      <div class="method-toggle" style="margin-bottom:1.25rem">
+        <button class="meth-btn active" onclick="setFpMethod('email',this)">✉️ Email</button>
+        <button class="meth-btn" onclick="setFpMethod('phone',this)">📱 Mobile</button>
+      </div>
+      <div id="fp-email-field">
+        <div class="input-group"><label>Email Address</label><div class="input-wrap"><span class="input-icon">✉️</span><input type="email" id="fp-email" placeholder="you@example.com"></div></div>
+      </div>
+      <div id="fp-phone-field" style="display:none">
+        <div class="input-group"><label>Mobile Number</label><div class="phone-prefix"><select class="flag-select"><option>🇮🇳 +91</option></select><div class="input-wrap" style="flex:1"><span class="input-icon">📱</span><input type="tel" id="fp-phone" placeholder="98765 43210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"></div></div></div>
+      </div>
+      <button class="btn-auth" onclick="fpSendCode()"><div class="btn-shine"></div><div class="btn-text">Send Reset Code →</div><div class="spinner"></div></button>
+    </div>
+
+    <div class="fp-step" id="fp-step2">
+      <div class="fp-icon">📲</div>
+      <h3 class="fp-title">Enter OTP</h3>
+      <p class="fp-sub" id="fp-otp-sub"></p>
+      <div class="otp-wrap" id="fp-otp-wrap"></div>
+      <div class="resend-row"><span style="font-size:.82rem;color:#64748b">Resend in <span id="fp-countdown" style="color:var(--pl)">30s</span></span><button class="resend-btn" id="fp-resend-btn" style="display:none" onclick="resendOTP('fp')">Resend</button></div>
+      <button class="btn-auth" onclick="fpVerifyOTP()"><div class="btn-shine"></div><div class="btn-text">Verify OTP →</div><div class="spinner"></div></button>
+    </div>
+
+    <div class="fp-step" id="fp-step3">
+      <div class="fp-icon">🔐</div>
+      <h3 class="fp-title">Set New Password</h3>
+      <p class="fp-sub">Choose a strong password for your account</p>
+      <div class="input-group"><label>New Password</label><div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="fp-pw1" placeholder="New password" oninput="checkPwStrength(this.value,'fp')"><button class="toggle-pw" onclick="togglePw('fp-pw1',this)" type="button">👁</button></div></div>
+      <div class="pw-strength show" id="fp-pw-strength"><div class="pw-bars"><div class="pw-bar" id="fpb1"></div><div class="pw-bar" id="fpb2"></div><div class="pw-bar" id="fpb3"></div><div class="pw-bar" id="fpb4"></div></div><div class="pw-label" id="fp-pw-label">Enter a password</div></div>
+      <div class="input-group" style="margin-top:.85rem"><label>Confirm New Password</label><div class="input-wrap"><span class="input-icon">🔒</span><input type="password" id="fp-pw2" placeholder="Confirm password"><button class="toggle-pw" onclick="togglePw('fp-pw2',this)" type="button">👁</button></div></div>
+      <button class="btn-auth" style="margin-top:1rem" onclick="fpResetPassword()"><div class="btn-shine"></div><div class="btn-text">Reset Password ✓</div><div class="spinner"></div></button>
+    </div>
+
+    <div class="fp-step" id="fp-step4">
+      <div class="success-card">
+        <div class="success-anim">✓</div>
+        <h3 style="font-size:1.2rem;font-weight:800;color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:.4rem">Password Reset!</h3>
+        <p style="font-size:.85rem;color:#64748b;margin-bottom:1.25rem">You can now sign in with your new password.</p>
+        <button class="btn-auth" onclick="closeForgot();switchTab('login')"><div class="btn-shine"></div><div class="btn-text">Sign In Now →</div><div class="spinner"></div></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="api.js"></script>
+<script>
+// ── 3D PARTICLE CANVAS ──
+(function(){
+  const c=document.getElementById('bg-canvas');
+  const ctx=c.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  class Particle{
+    constructor(){this.reset();}
+    reset(){
+      this.x=Math.random()*W;this.y=Math.random()*H;
+      this.z=Math.random()*2+0.5;
+      this.vx=(Math.random()-.5)*.4/this.z;
+      this.vy=(Math.random()-.5)*.4/this.z;
+      this.r=Math.random()*1.5+.5;
+      this.o=Math.random()*.4+.1;
+      this.c=Math.random()<.5?'129,140,248':'6,182,212';
+    }
+    draw(){
+      ctx.beginPath();ctx.arc(this.x,this.y,this.r/this.z,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${this.c},${this.o/this.z})`;ctx.fill();
+    }
+    update(){
+      this.x+=this.vx;this.y+=this.vy;
+      if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();
+    }
+  }
+  for(let i=0;i<120;i++)particles.push(new Particle());
+  // connections
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.update();p.draw();});
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<100){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle=`rgba(129,140,248,${(1-d/100)*.08})`;
+          ctx.lineWidth=.5;ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+  // mouse parallax
+  let mx=W/2,my=H/2;
+  window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;particles.forEach(p=>{p.vx+=(mx/W-.5)*.002;p.vy+=(my/H-.5)*.002;});});
+})();
+
+// ── HELPERS ──
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.innerHTML='<span>'+msg+'</span>';
+  t.className='toast '+type+' show';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500);
+}
+function clearErr(id){const el=document.getElementById(id);if(el)el.classList.remove('show');}
+function showErr(id,msg){const el=document.getElementById(id);if(el){if(msg)el.textContent=msg;el.classList.add('show');}}
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+function btnLoad(id){const el=document.getElementById(id);if(el)el.classList.add('loading');}
+function btnStop(id){const el=document.getElementById(id);if(el)el.classList.remove('loading');}
+function fakeLoad(id,cb,ms=1200){btnLoad(id);setTimeout(()=>{btnStop(id);cb();},ms);}
+
+// ── TAB SWITCH ──
+function switchTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('panel-login').classList.toggle('active',tab==='login');
+  document.getElementById('panel-signup').classList.toggle('active',tab==='signup');
+}
+
+// ── LOGIN METHOD ──
+let loginMethod='email';
+function setLoginMethod(m,btn){
+  loginMethod=m;
+  document.querySelectorAll('#login-method-toggle .meth-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('login-email-fields').style.display=m==='email'?'block':'none';
+  document.getElementById('login-phone-fields').style.display=m==='phone'?'block':'none';
+  document.getElementById('login-otp-section').style.display='none';
+}
+
+// ── SIGNUP METHOD ──
+let signupMethod='email';
+function setSignupMethod(m,btn){
+  signupMethod=m;
+  document.querySelectorAll('#panel-signup .method-toggle:first-of-type .meth-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('su-email-fields').style.display=m==='email'?'block':'none';
+  document.getElementById('su-phone-fields').style.display=m==='phone'?'block':'none';
+}
+
+// ── PASSWORD STRENGTH ──
+function checkPwStrength(v,prefix=''){
+  const p=prefix?prefix+'-':'';
+  const bars=[document.getElementById(p?p+'pb1':'pb1'),document.getElementById(p?p+'pb2':'pb2'),document.getElementById(p?p+'pb3':'pb3'),document.getElementById(p?p+'pb4':'pb4')];
+  const lbl=document.getElementById(p?p+'pw-label':'pw-label');
+  if(!bars[0]||!lbl)return;
+  let score=0;
+  if(v.length>=8)score++;if(/[A-Z]/.test(v))score++;if(/[0-9]/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+  const colors=['#ef4444','#f59e0b','#06b6d4','#10b981'];
+  const labels=['Too weak','Fair','Good','Strong 💪'];
+  bars.forEach((b,i)=>{b.style.background=i<score?colors[Math.max(0,score-1)]:'rgba(255,255,255,.08)';});
+  lbl.textContent=v?labels[Math.max(0,score-1)]:'Enter a password';
+  lbl.style.color=v?colors[Math.max(0,score-1)]:'#64748b';
+}
+
+// ── OTP BUILDER ──
+function buildOTP(wrapId,len=6){
+  const wrap=document.getElementById(wrapId);
+  if(!wrap)return;
+  wrap.innerHTML='';
+  for(let i=0;i<len;i++){
+    const inp=document.createElement('input');
+    inp.type='text';inp.maxLength=1;inp.className='otp-input';inp.inputMode='numeric';
+    inp.addEventListener('input',e=>{
+      e.target.value=e.target.value.replace(/\D/g,'');
+      if(e.target.value&&inp.nextSibling)inp.nextSibling.focus();
+      if(e.target.value)e.target.classList.add('filled');else e.target.classList.remove('filled');
+    });
+    inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&inp.previousSibling)inp.previousSibling.focus();});
+    inp.addEventListener('paste',e=>{
+      e.preventDefault();const txt=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'');
+      const inputs=wrap.querySelectorAll('.otp-input');
+      [...txt].forEach((ch,i)=>{if(inputs[i]){inputs[i].value=ch;inputs[i].classList.add('filled');}});
+    });
+    wrap.appendChild(inp);
+  }
+  wrap.firstChild.focus();
+}
+function getOTP(wrapId){
+  return [...document.querySelectorAll('#'+wrapId+' .otp-input')].map(i=>i.value).join('');
+}
+function startCountdown(labelId,resendId,secs=30){
+  let s=secs;
+  const lbl=document.getElementById(labelId);
+  const btn=document.getElementById(resendId);
+  if(btn)btn.style.display='none';
+  const t=setInterval(()=>{
+    s--;if(lbl)lbl.textContent=s+'s';
+    if(s<=0){clearInterval(t);if(lbl)lbl.textContent='';if(btn)btn.style.display='inline';}
+  },1000);
+}
+function resendOTP(prefix){toast('📱 OTP resent successfully!','ok');startCountdown(prefix+'-countdown',prefix+'-resend',30);}
+
+// ── LOGIN ──
+function handleLogin(){
+  let valid=true;
+  if(loginMethod==='email'){
+    const em=document.getElementById('login-email').value;
+    const pw=document.getElementById('login-pw').value;
+    if(!em||!/\S+@\S+\.\S+/.test(em)){showErr('login-email-err');valid=false;}
+    if(!pw||pw.length<6){showErr('login-pw-err');valid=false;}
+    if(!valid)return;
+    btnLoad('login-btn');
+    dealkartApi.login({email:em, password:pw}).then(({token,user})=>{
+      btnStop('login-btn');
+      dealkartAuth.setToken(token);
+      dealkartAuth.setCurrentUser(user);
+      toast('🎉 Welcome back, '+user.name+'! Redirecting...','ok');
+      setTimeout(()=>window.location.href='index.html',1000);
+    }).catch(err=>{
+      btnStop('login-btn');
+      toast(err.message||'Login failed','err');
+    });
+  } else {
+    const flag=document.getElementById('login-flag').value;
+    const ph=document.getElementById('login-phone').value;
+    const fullPhone=flag+ph;
+    const otp=document.getElementById('login-otp-section');
+    if(otp.style.display==='none'){
+      if(!ph||ph.length<10){showErr('login-phone-err');return;}
+      btnLoad('login-btn');
+      dealkartApi.sendOtp(fullPhone,'login').then(()=>{
+        btnStop('login-btn');
+        otp.style.display='block';buildOTP('login-otp-wrap',6);startCountdown('login-countdown','login-resend');
+        toast('📱 OTP sent to your mobile number!','info');
+      }).catch(err=>{btnStop('login-btn');toast(err.message||'Could not send OTP','err');});
+    } else {
+      const code=getOTP('login-otp-wrap');
+      if(code.length<6){toast('Please enter the complete 6-digit OTP','err');return;}
+      btnLoad('login-btn');
+      dealkartApi.verifyOtp({identifier:fullPhone, code, purpose:'login'}).then(({token,user})=>{
+        btnStop('login-btn');
+        dealkartAuth.setToken(token);
+        dealkartAuth.setCurrentUser(user);
+        toast('🎉 Logged in! Redirecting...','ok');
+        setTimeout(()=>window.location.href='index.html',1000);
+      }).catch(err=>{btnStop('login-btn');toast(err.message||'OTP verification failed','err');});
+    }
+  }
+}
+
+// ── SIGNUP STEPS ──
+let suStep=1;
+function updateProgress(){
+  const pct={1:33,2:66,3:90,4:100}[suStep]||33;
+  document.getElementById('progress-fill').style.width=pct+'%';
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById('dot'+i);
+    if(!d)continue;
+    d.className='sdot'+(i===suStep?' active':i<suStep?' done':'');
+  }
+}
+function suShowStep(n){
+  for(let i=1;i<=4;i++){const s=document.getElementById('su-step'+i);if(s)s.className='fp-step'+(i===n?' active':'');}
+  suStep=n;updateProgress();
+}
+function suGoBack(){if(suStep>1)suShowStep(suStep-1);}
+
+function suStep1Next(){
+  let valid=true;
+  if(signupMethod==='email'){
+    const name=document.getElementById('su-name').value.trim();
+    const em=document.getElementById('su-email').value.trim();
+    if(!name){showErr('su-name-err');valid=false;}
+    if(!em||!/\S+@\S+\.\S+/.test(em)){showErr('su-email-err');valid=false;}
+    if(!valid)return;
+    document.getElementById('su-step2-sub').textContent='Create a strong password for your account';
+    document.getElementById('su-pw-section').style.display='block';
+    document.getElementById('su-otp-section').style.display='none';
+    suShowStep(2);
+  } else {
+    const name=document.getElementById('su-name-p').value.trim();
+    const ph=document.getElementById('su-phone').value.trim();
+    if(!name){showErr('su-namep-err');valid=false;}
+    if(!ph||ph.length<10){showErr('su-phone-err');valid=false;}
+    if(!valid)return;
+    const pfx=document.getElementById('su-flag').value;
+    const fullPhone=pfx+ph;
+    dealkartApi.sendOtp(fullPhone,'signup').then(()=>{
+      document.getElementById('su-step2-sub').textContent='Enter the OTP sent to your mobile';
+      document.getElementById('su-pw-section').style.display='none';
+      document.getElementById('su-otp-section').style.display='block';
+      document.getElementById('step2-btn-text').textContent='Verify OTP →';
+      buildOTP('su-otp-wrap',6);startCountdown('su-countdown','su-resend-btn');
+      document.getElementById('otp-sent-msg').textContent='OTP sent to '+fullPhone;
+      toast('📱 OTP sent to your mobile!','info');
+      suShowStep(2);
+    }).catch(err=>toast(err.message||'Could not send OTP','err'));
+  }
+}
+
+function suStep2Next(){
+  if(signupMethod==='email'){
+    const pw=document.getElementById('su-pw').value;
+    const pw2=document.getElementById('su-pw2').value;
+    if(!pw||pw.length<6){toast('Password must be at least 6 characters','err');return;}
+    if(pw!==pw2){showErr('su-pw-err');return;}
+    suShowStep(3);
+  } else {
+    const otp=getOTP('su-otp-wrap');
+    if(otp.length<6){toast('Please enter the complete 6-digit OTP','err');return;}
+    const pfx=document.getElementById('su-flag').value;
+    const ph=document.getElementById('su-phone').value.trim();
+    const fullPhone=pfx+ph;
+    const name=document.getElementById('su-name-p').value.trim();
+    btnLoad(null);
+    dealkartApi.verifyOtp({identifier:fullPhone, code:otp, purpose:'signup', name}).then(({token,user})=>{
+      btnStop(null);
+      dealkartAuth.setToken(token);
+      dealkartAuth.setCurrentUser(user);
+      suShowStep(3);
+    }).catch(err=>{btnStop(null);toast(err.message||'OTP verification failed','err');});
+  }
+}
+
+let userRole='buyer';
+function setRole(r){
+  userRole=r;
+  ['buyer','seller','both'].forEach(x=>{document.getElementById('role-'+x).classList.toggle('active',x===r);});
+}
+
+function createAccount(){
+  if(!document.getElementById('terms').checked){toast('Please accept the Terms of Service','err');return;}
+  const city=document.getElementById('su-city').value.trim();
+
+  if(signupMethod==='email'){
+    const name=document.getElementById('su-name').value.trim();
+    const email=document.getElementById('su-email').value.trim();
+    const password=document.getElementById('su-pw').value;
+    btnLoad(null);
+    dealkartApi.signup({name, email, password, city, role:userRole}).then(({token,user})=>{
+      btnStop(null);
+      dealkartAuth.setToken(token);
+      dealkartAuth.setCurrentUser(user);
+      suShowStep(4);
+      document.getElementById('signup-progress').style.display='none';
+      document.getElementById('progress-fill').style.width='100%';
+    }).catch(err=>{btnStop(null);toast(err.message||'Could not create account','err');});
+  } else {
+    // Account was already created during OTP verification - just save extra profile info
+    btnLoad(null);
+    dealkartApi.updateMe({city, role:userRole}).then(({user})=>{
+      btnStop(null);
+      dealkartAuth.setCurrentUser(user);
+      suShowStep(4);
+      document.getElementById('signup-progress').style.display='none';
+      document.getElementById('progress-fill').style.width='100%';
+    }).catch(err=>{btnStop(null);toast(err.message||'Could not save profile','err');});
+  }
+}
+function goToMarketplace(){window.location.href='index.html';}
+
+// ── FORGOT PASSWORD ──
+let fpMethod='email';
+let fpIdentifier='';
+function openForgot(){document.getElementById('forgot-overlay').classList.add('open');fpSetStep('fp-step1');}
+function closeForgot(){document.getElementById('forgot-overlay').classList.remove('open');fpSetStep('fp-step1');}
+function closeForgotCheck(e){if(e.target===document.getElementById('forgot-overlay'))closeForgot();}
+function fpSetStep(id){document.querySelectorAll('.forgot-box .fp-step').forEach(s=>s.className='fp-step');document.getElementById(id).className='fp-step active';}
+function setFpMethod(m,btn){
+  fpMethod=m;
+  document.querySelectorAll('#forgot-box .method-toggle .meth-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('fp-email-field').style.display=m==='email'?'block':'none';
+  document.getElementById('fp-phone-field').style.display=m==='phone'?'block':'none';
+}
+function fpSendCode(){
+  const val=fpMethod==='email'?document.getElementById('fp-email').value.trim():document.getElementById('fp-phone').value.trim();
+  if(!val){toast('Please enter your '+(fpMethod==='email'?'email':'mobile number'),'err');return;}
+  fpIdentifier = fpMethod==='email' ? val : '+91'+val;
+  btnLoad(null);
+  dealkartApi.forgotPassword(fpIdentifier).then(()=>{
+    btnStop(null);
+    toast((fpMethod==='email'?'✉️ Reset code':'📱 OTP')+' sent! (check server console for demo code)','ok');
+    const sub=fpMethod==='email'?'Code sent to '+fpIdentifier:'OTP sent to '+fpIdentifier;
+    document.getElementById('fp-otp-sub').textContent=sub;
+    buildOTP('fp-otp-wrap',6);startCountdown('fp-countdown','fp-resend-btn');
+    fpSetStep('fp-step2');
+  }).catch(err=>{btnStop(null);toast(err.message||'Could not send reset code','err');});
+}
+function fpVerifyOTP(){
+  const otp=getOTP('fp-otp-wrap');
+  if(otp.length<6){toast('Enter the complete OTP','err');return;}
+  // Actual verification happens together with the password reset call below.
+  fpSetStep('fp-step3');
+}
+function fpResetPassword(){
+  const p1=document.getElementById('fp-pw1').value;
+  const p2=document.getElementById('fp-pw2').value;
+  const otp=getOTP('fp-otp-wrap');
+  if(!p1||p1.length<6){toast('Password must be at least 6 characters','err');return;}
+  if(p1!==p2){toast('Passwords do not match','err');return;}
+  btnLoad(null);
+  dealkartApi.resetPassword({identifier:fpIdentifier, code:otp, newPassword:p1}).then(()=>{
+    btnStop(null);
+    fpSetStep('fp-step4');
+    toast('🎉 Password reset successfully!','ok');
+  }).catch(err=>{btnStop(null);toast(err.message||'Could not reset password','err');});
+}
+
+// ── SOCIAL AUTH ──
+function socialAuth(provider){
+  toast(provider+' sign-in requires OAuth setup on the backend (not included in this starter). Use email/mobile for now.','info');
+}
+
+// ── INIT: redirect to marketplace if already logged in ──
+window.addEventListener('load',()=>{
+  if(dealkartAuth.isLoggedIn()){
+    // Already signed in - no need to show the auth page
+    // (comment out the next line if you want to allow re-visiting this page while logged in)
+    // window.location.href = 'index.html';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealKart — Buy & Sell Second-Hand Items</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo" onclick="showPage('home')">
+      <span class="logo-icon">♻</span>
+      <span class="logo-text">Deal<strong>Kart</strong></span>
+    </a>
+    <div class="nav-search">
+      <input type="text" placeholder="Search items, brands, categories..." id="nav-search-input" oninput="liveSearch(this.value)">
+      <button class="search-btn" onclick="triggerSearch()">Search</button>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="showPage('sell')"><span>+ Sell</span></button>
+      <button class="nav-icon" onclick="showPage('wishlist')" title="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+      <button class="nav-icon" onclick="showPage('messages')" title="Messages" id="msg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span class="badge" id="msg-badge">3</span></button>
+      <a href="auth.html" class="nav-login-btn" title="Sign In / Sign Up">🔐 <span>Sign In</span></a>
+      <div class="avatar-wrap" id="avatar-wrap">
+        <div class="avatar-btn" onclick="toggleUserDropdown()" id="avatar-btn-el">
+          <img id="nav-avatar-img" src="https://api.dicebear.com/7.x/initials/svg?seed=User&backgroundColor=4f46e5" alt="Profile">
+        </div>
+        <div class="user-dropdown" id="user-dropdown">
+          <div class="ud-header">
+            <img id="ud-avatar" src="https://api.dicebear.com/7.x/initials/svg?seed=User&backgroundColor=4f46e5" alt="">
+            <div>
+              <div class="ud-name" id="ud-name">User</div>
+              <div class="ud-email" id="ud-email"></div>
+            </div>
+          </div>
+          <div class="ud-divider"></div>
+          <button class="ud-item" onclick="closeUserDropdown();showPage('profile')">👤 My Profile</button>
+          <button class="ud-item" onclick="closeUserDropdown();showPage('sell')">📦 Sell an Item</button>
+          <button class="ud-item" onclick="closeUserDropdown();showPage('dashboard')">📊 Analytics</button>
+          <button class="ud-item" onclick="closeUserDropdown();showPage('wishlist')">❤️ Wishlist</button>
+          <div class="ud-divider"></div>
+          <button class="ud-item ud-logout" onclick="logoutUser()">🚪 Log Out</button>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#" onclick="showPage('home');toggleMenu()">Home</a>
+    <a href="#" onclick="showPage('browse');toggleMenu()">Browse</a>
+    <a href="#" onclick="showPage('sell');toggleMenu()">Sell Item</a>
+    <a href="#" onclick="showPage('messages');toggleMenu()">Messages</a>
+    <a href="#" onclick="showPage('profile');toggleMenu()">My Profile</a>
+    <a href="#" onclick="showPage('dashboard');toggleMenu()">Dashboard</a>
+    <a href="auth.html" id="mobile-signin-link" style="color:var(--primary);font-weight:700">🔐 Sign In / Sign Up</a>
+    <a href="#" id="mobile-logout-link" onclick="logoutUser()" style="color:var(--danger);font-weight:700;display:none">🚪 Log Out</a>
+  </div>
+</nav>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-blob blob1"></div>
+      <div class="hero-blob blob2"></div>
+      <div class="hero-blob blob3"></div>
+      <div class="floating-items">
+        <div class="float-item fi1">📱</div>
+        <div class="float-item fi2">🎸</div>
+        <div class="float-item fi3">👟</div>
+        <div class="float-item fi4">📚</div>
+        <div class="float-item fi5">🎮</div>
+        <div class="float-item fi6">🚲</div>
+        <div class="float-item fi7">💻</div>
+        <div class="float-item fi8">🎒</div>
+      </div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-tag">🌱 Sustainable Marketplace</div>
+      <h1 class="hero-title">Give Items a<br><span class="gradient-text">Second Life</span></h1>
+      <p class="hero-sub">Buy & sell pre-loved items from trusted sellers near you. Save money, reduce waste, earn cash.</p>
+      <div class="hero-search">
+        <div class="hs-inner">
+          <select id="hs-category">
+            <option value="">All Categories</option>
+            <option>Electronics</option>
+            <option>Fashion</option>
+            <option>Home & Garden</option>
+            <option>Sports</option>
+            <option>Books</option>
+            <option>Vehicles</option>
+            <option>Toys</option>
+            <option>Music</option>
+          </select>
+          <input type="text" placeholder="What are you looking for?" id="hs-query">
+          <button onclick="heroSearch()">Find Items →</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><strong id="counter1">0</strong><span>Items Listed</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><strong id="counter2">0</strong><span>Happy Users</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><strong id="counter3">0</strong><span>kg CO₂ Saved</span></div>
+      </div>
+    </div>
+    <div class="hero-3d">
+      <div class="card-3d" id="hero3d">
+        <div class="card-3d-inner">
+          <div class="c3d-img">
+            <img src="https://loremflickr.com/640/480/iphone,smartphone?lock=10" alt="iPhone 13 Pro" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="c3d-emoji" style="display:none">📱</div>
+          </div>
+          <div class="c3d-info">
+            <h4>iPhone 13 Pro</h4>
+            <p>Like New • 256GB</p>
+            <div class="c3d-price">₹42,000</div>
+          </div>
+          <div class="c3d-badge">Verified Seller ✓</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section categories-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Browse Categories</h2>
+        <a href="#" onclick="showPage('browse')" class="see-all">See all →</a>
+      </div>
+      <div class="categories-grid">
+        <div class="cat-card" onclick="browseCategory('Electronics')">
+          <div class="cat-icon">📱</div>
+          <span>Electronics</span>
+          <small>12,450 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Fashion')">
+          <div class="cat-icon">👗</div>
+          <span>Fashion</span>
+          <small>8,320 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Home & Garden')">
+          <div class="cat-icon">🏡</div>
+          <span>Home & Garden</span>
+          <small>5,670 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Sports')">
+          <div class="cat-icon">⚽</div>
+          <span>Sports</span>
+          <small>3,210 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Books')">
+          <div class="cat-icon">📚</div>
+          <span>Books</span>
+          <small>9,870 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Vehicles')">
+          <div class="cat-icon">🚗</div>
+          <span>Vehicles</span>
+          <small>1,540 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Toys')">
+          <div class="cat-icon">🎮</div>
+          <span>Toys & Games</span>
+          <small>4,320 items</small>
+        </div>
+        <div class="cat-card" onclick="browseCategory('Music')">
+          <div class="cat-icon">🎸</div>
+          <span>Music</span>
+          <small>2,180 items</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED LISTINGS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured Listings</h2>
+        <div class="filter-tabs" id="home-filter-tabs">
+          <button class="ftab active" onclick="filterFeatured('all',this)">All</button>
+          <button class="ftab" onclick="filterFeatured('Electronics',this)">Electronics</button>
+          <button class="ftab" onclick="filterFeatured('Fashion',this)">Fashion</button>
+          <button class="ftab" onclick="filterFeatured('Sports',this)">Sports</button>
+        </div>
+      </div>
+      <div class="items-grid" id="featured-grid"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section how-section">
+    <div class="container">
+      <div class="section-header center">
+        <h2>How DealKart Works</h2>
+        <p>Simple, safe, and sustainable</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon">📸</div>
+          <h3>List Your Item</h3>
+          <p>Upload photos, set your price, and describe your item in minutes.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon">💬</div>
+          <h3>Chat & Negotiate</h3>
+          <p>Message buyers directly. Accept offers or counter with a better price.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon">🔒</div>
+          <h3>Secure Payment</h3>
+          <p>Payment held in escrow until buyer confirms receipt. 100% protected.</p>
+        </div>
+        <div class="step-arrow">→</div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-icon">⭐</div>
+          <h3>Rate & Review</h3>
+          <p>Build your reputation. Great sellers get verified badges.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARBON IMPACT -->
+  <section class="section carbon-section">
+    <div class="container">
+      <div class="carbon-inner">
+        <div class="carbon-text">
+          <div class="eco-tag">🌍 Environmental Impact</div>
+          <h2>Together, We're Making a Difference</h2>
+          <p>Every second-hand purchase saves CO₂ compared to buying new. Our community has collectively saved over 2 million kg of carbon emissions.</p>
+          <div class="carbon-stats">
+            <div class="cs-item">
+              <span class="cs-num">2.1M kg</span>
+              <span class="cs-label">CO₂ Saved</span>
+            </div>
+            <div class="cs-item">
+              <span class="cs-num">145K</span>
+              <span class="cs-label">Items Reused</span>
+            </div>
+            <div class="cs-item">
+              <span class="cs-num">₹89Cr</span>
+              <span class="cs-label">Community Saved</span>
+            </div>
+          </div>
+        </div>
+        <div class="carbon-visual">
+          <div class="earth-anim">
+            <div class="earth">🌍</div>
+            <div class="orbit o1"><div class="orbiting-item">♻️</div></div>
+            <div class="orbit o2"><div class="orbiting-item">🌱</div></div>
+            <div class="orbit o3"><div class="orbiting-item">💚</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT ACTIVITY TICKER -->
+  <section class="ticker-section">
+    <div class="ticker-label">🔴 Live</div>
+    <div class="ticker-track">
+      <div class="ticker-content" id="ticker-content"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo"><span class="logo-icon">♻</span><span class="logo-text">Deal<strong>Kart</strong></span></div>
+          <p>The sustainable marketplace for pre-loved items. Buy smart, sell easy, live green.</p>
+          <div class="social-links">
+            <a href="#" class="social-btn">📘 Facebook</a>
+            <a href="#" class="social-btn">📷 Instagram</a>
+            <a href="#" class="social-btn">🐦 Twitter</a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Buy</h4>
+          <a href="#" onclick="showPage('browse')">Browse All</a>
+          <a href="#">How to Buy</a>
+          <a href="#">Buyer Protection</a>
+          <a href="#">Return Policy</a>
+        </div>
+        <div class="footer-links">
+          <h4>Sell</h4>
+          <a href="#" onclick="showPage('sell')">List an Item</a>
+          <a href="#">Seller Guide</a>
+          <a href="#">Fees & Pricing</a>
+          <a href="#">Verified Seller</a>
+        </div>
+        <div class="footer-links">
+          <h4>Support</h4>
+          <a href="#">Help Center</a>
+          <a href="#" onclick="showPage('dispute')">Dispute Resolution</a>
+          <a href="#">Contact Us</a>
+          <a href="#">Trust & Safety</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 DealKart. Made with 💚 for a sustainable future.</p>
+        <div class="footer-badges">
+          <span class="fbadge">🔒 Secure Payments</span>
+          <span class="fbadge">✅ Buyer Protection</span>
+          <span class="fbadge">🌱 Carbon Neutral</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- PAGE: BROWSE -->
+<div class="page" id="page-browse">
+  <div class="browse-layout">
+    <!-- Sidebar Filters -->
+    <aside class="filter-sidebar" id="filter-sidebar">
+      <div class="sidebar-header">
+        <h3>Filters</h3>
+        <button onclick="clearFilters()" class="clear-btn">Clear All</button>
+      </div>
+      <div class="filter-group">
+        <label>Category</label>
+        <select id="f-category" onchange="applyFilters()">
+          <option value="">All Categories</option>
+          <option>Electronics</option>
+          <option>Fashion</option>
+          <option>Home & Garden</option>
+          <option>Sports</option>
+          <option>Books</option>
+          <option>Vehicles</option>
+          <option>Toys</option>
+          <option>Music</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Price Range</label>
+        <div class="price-range">
+          <input type="number" id="f-price-min" placeholder="Min ₹" onchange="applyFilters()">
+          <span>—</span>
+          <input type="number" id="f-price-max" placeholder="Max ₹" onchange="applyFilters()">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Condition</label>
+        <div class="check-group" id="f-condition">
+          <label><input type="checkbox" value="Like New" onchange="applyFilters()"> Like New</label>
+          <label><input type="checkbox" value="Excellent" onchange="applyFilters()"> Excellent</label>
+          <label><input type="checkbox" value="Good" onchange="applyFilters()"> Good</label>
+          <label><input type="checkbox" value="Fair" onchange="applyFilters()"> Fair</label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Location</label>
+        <input type="text" id="f-location" placeholder="City or PIN code" onchange="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Seller Type</label>
+        <div class="check-group">
+          <label><input type="checkbox" id="f-verified" onchange="applyFilters()"> ✅ Verified Only</label>
+          <label><input type="checkbox" id="f-local" onchange="applyFilters()"> 📍 Local Pickup</label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select id="f-sort" onchange="applyFilters()">
+          <option value="recent">Most Recent</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+    </aside>
+    <!-- Results -->
+    <main class="browse-main">
+      <div class="browse-header">
+        <div class="browse-title">
+          <h2 id="browse-heading">All Items</h2>
+          <span id="result-count" class="result-count">Loading...</span>
+        </div>
+        <div class="view-toggle">
+          <button class="vbtn active" onclick="setView('grid',this)" title="Grid view">⊞</button>
+          <button class="vbtn" onclick="setView('list',this)" title="List view">☰</button>
+          <button class="filter-toggle-btn" onclick="toggleSidebar()">⚙ Filters</button>
+        </div>
+      </div>
+      <div class="items-grid" id="browse-grid"></div>
+      <div class="pagination" id="pagination">
+        <button onclick="prevPage()" id="prev-btn">← Prev</button>
+        <span id="page-info">Page 1 of 5</span>
+        <button onclick="nextPage()" id="next-btn">Next →</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- PAGE: ITEM DETAIL -->
+<div class="page" id="page-item">
+  <div class="container">
+    <button class="back-btn" onclick="history.back(); goBack()">← Back</button>
+    <div class="item-detail-layout" id="item-detail-content"></div>
+  </div>
+</div>
+
+<!-- PAGE: SELL -->
+<div class="page" id="page-sell">
+  <div class="container">
+    <div class="sell-header">
+      <h1>List Your Item</h1>
+      <p>It takes less than 2 minutes to list. Join 50,000+ sellers on DealKart.</p>
+    </div>
+    <div class="sell-layout">
+      <div class="sell-form-wrap">
+        <div class="form-progress">
+          <div class="prog-step active" id="ps1">1 Photos</div>
+          <div class="prog-line"></div>
+          <div class="prog-step" id="ps2">2 Details</div>
+          <div class="prog-line"></div>
+          <div class="prog-step" id="ps3">3 Pricing</div>
+          <div class="prog-line"></div>
+          <div class="prog-step" id="ps4">4 Publish</div>
+        </div>
+
+        <!-- Step 1: Photos -->
+        <div class="form-step active" id="step1">
+          <h3>Add Photos</h3>
+          <p class="step-hint">First photo will be your cover. Up to 10 photos allowed.</p>
+          <div class="photo-upload-zone" id="photo-zone" onclick="document.getElementById('photo-input').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault()">
+            <div class="puz-content" id="puz-content">
+              <div class="upload-icon">📸</div>
+              <h4>Drag & drop photos here</h4>
+              <p>or click to browse files</p>
+              <small>JPG, PNG up to 10MB each</small>
+            </div>
+            <div class="photo-previews" id="photo-previews"></div>
+          </div>
+          <input type="file" id="photo-input" multiple accept="image/*" onchange="handlePhotoUpload(event)" style="display:none">
+          <button class="btn-primary btn-full" onclick="goStep(2)">Next: Item Details →</button>
+        </div>
+
+        <!-- Step 2: Details -->
+        <div class="form-step" id="step2">
+          <h3>Item Details</h3>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>Item Title *</label>
+              <input type="text" id="item-title" placeholder="e.g., iPhone 13 Pro 256GB Space Grey" maxlength="100">
+              <small id="title-count">0/100</small>
+            </div>
+            <div class="form-field">
+              <label>Category *</label>
+              <select id="item-category">
+                <option value="">Select Category</option>
+                <option>Electronics</option>
+                <option>Fashion</option>
+                <option>Home & Garden</option>
+                <option>Sports</option>
+                <option>Books</option>
+                <option>Vehicles</option>
+                <option>Toys</option>
+                <option>Music</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Condition *</label>
+              <select id="item-condition">
+                <option value="">Select Condition</option>
+                <option value="Like New">Like New — Barely used, no marks</option>
+                <option value="Excellent">Excellent — Light use, minor signs</option>
+                <option value="Good">Good — Works perfectly, visible use</option>
+                <option value="Fair">Fair — Functional, noticeable wear</option>
+                <option value="For Parts">For Parts — May not work fully</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label>Description *</label>
+              <textarea id="item-desc" rows="5" placeholder="Describe your item honestly. Include brand, model, age, any issues, accessories included..."></textarea>
+            </div>
+            <div class="form-field">
+              <label>Brand / Make</label>
+              <input type="text" id="item-brand" placeholder="e.g., Apple, Samsung, Nike">
+            </div>
+            <div class="form-field">
+              <label>Model / Size</label>
+              <input type="text" id="item-model" placeholder="e.g., 13 Pro, XL, 2020">
+            </div>
+            <div class="form-field">
+              <label>Location *</label>
+              <input type="text" id="item-location" placeholder="City, State">
+            </div>
+            <div class="form-field">
+              <label>Pickup Method</label>
+              <select id="item-pickup">
+                <option>Delivery + Local Pickup</option>
+                <option>Delivery Only</option>
+                <option>Local Pickup Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="step-btns">
+            <button class="btn-outline" onclick="goStep(1)">← Back</button>
+            <button class="btn-primary" onclick="goStep(3)">Next: Pricing →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Pricing -->
+        <div class="form-step" id="step3">
+          <h3>Set Your Price</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Asking Price (₹) *</label>
+              <input type="number" id="item-price" placeholder="0" oninput="updatePricingCalc()">
+            </div>
+            <div class="form-field">
+              <label>Lowest Acceptable (₹)</label>
+              <input type="number" id="item-min-price" placeholder="Leave blank to show asking price only" oninput="updatePricingCalc()">
+            </div>
+            <div class="form-field full">
+              <label>Accept Offers?</label>
+              <div class="toggle-row">
+                <label class="toggle">
+                  <input type="checkbox" id="item-offers" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <span>Allow buyers to make offers</span>
+              </div>
+            </div>
+          </div>
+          <div class="pricing-calc" id="pricing-calc">
+            <h4>Estimated Earnings</h4>
+            <div class="calc-row"><span>Listing Price</span><span id="calc-price">₹0</span></div>
+            <div class="calc-row muted"><span>DealKart Fee (5%)</span><span id="calc-fee">-₹0</span></div>
+            <div class="calc-row muted"><span>Payment Processing (2%)</span><span id="calc-payment">-₹0</span></div>
+            <div class="calc-row total"><span>You Receive</span><span id="calc-total">₹0</span></div>
+          </div>
+          <div class="carbon-estimate" id="carbon-est">
+            <div class="ce-icon">🌱</div>
+            <div class="ce-text">
+              <strong>Carbon Impact</strong>
+              <p>By selling this item, you're saving approximately <span id="co2-estimate">—</span> kg of CO₂ vs buying new.</p>
+            </div>
+          </div>
+          <div class="step-btns">
+            <button class="btn-outline" onclick="goStep(2)">← Back</button>
+            <button class="btn-primary" onclick="goStep(4)">Preview Listing →</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Preview + Publish -->
+        <div class="form-step" id="step4">
+          <h3>Preview & Publish</h3>
+          <div id="listing-preview"></div>
+          <div class="publish-options">
+            <label class="toggle-row">
+              <label class="toggle"><input type="checkbox" id="boost-listing"><span class="toggle-slider"></span></label>
+              <div><strong>Boost this listing</strong><small>Get 5× more views for ₹99</small></div>
+            </label>
+          </div>
+          <div class="step-btns">
+            <button class="btn-outline" onclick="goStep(3)">← Back</button>
+            <button class="btn-primary" onclick="publishListing()">🚀 Publish Listing</button>
+          </div>
+        </div>
+      </div>
+      <div class="sell-tips">
+        <div class="tips-card">
+          <h4>💡 Selling Tips</h4>
+          <ul>
+            <li>Use natural lighting for photos</li>
+            <li>Show all angles and any defects</li>
+            <li>Write a detailed, honest description</li>
+            <li>Price 20-30% below retail for quick sales</li>
+            <li>Respond to messages within 1 hour</li>
+          </ul>
+        </div>
+        <div class="tips-card">
+          <h4>🛡️ Seller Protection</h4>
+          <p>DealKart holds payment in escrow. You're paid instantly after buyer confirms delivery. Disputes are resolved by our team within 48 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: MESSAGES -->
+<div class="page" id="page-messages">
+  <div class="messages-layout">
+    <div class="conversations-panel" id="conversations-panel">
+      <div class="conv-header">
+        <h3>Messages</h3>
+        <span class="unread-count">3 unread</span>
+      </div>
+      <div class="conv-search">
+        <input type="text" placeholder="Search conversations..." oninput="searchConvs(this.value)">
+      </div>
+      <div class="conv-list" id="conv-list"></div>
+    </div>
+    <div class="chat-panel" id="chat-panel">
+      <div class="chat-placeholder" id="chat-placeholder">
+        <div class="cp-icon">💬</div>
+        <h3>Select a conversation</h3>
+        <p>Choose from your messages on the left to start chatting</p>
+      </div>
+      <div class="chat-active" id="chat-active" style="display:none">
+        <div class="chat-header" id="chat-header"></div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="offer-bar" id="offer-bar" style="display:none">
+          <div class="ob-item">
+            <label>Make an Offer (₹)</label>
+            <input type="number" id="offer-amount" placeholder="Enter amount">
+            <button onclick="sendOffer()">Send Offer</button>
+          </div>
+        </div>
+        <div class="chat-input">
+          <button class="attach-btn" title="Attach photo">📎</button>
+          <input type="text" id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+          <button class="offer-toggle-btn" onclick="toggleOfferBar()">💰 Offer</button>
+          <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: PROFILE -->
+<div class="page" id="page-profile">
+  <div class="container">
+    <div class="profile-layout">
+      <div class="profile-sidebar">
+        <div class="profile-card">
+          <div class="profile-avatar-wrap">
+            <img id="profile-avatar-img" src="https://api.dicebear.com/7.x/initials/svg?seed=Alex&backgroundColor=4f46e5" alt="Profile" class="profile-avatar">
+            <div class="verified-ring"></div>
+          </div>
+          <h2 id="profile-name">Alex Kumar</h2>
+          <div class="seller-badges">
+            <span class="badge-verified">✅ Verified</span>
+            <span class="badge-top">⭐ Top Seller</span>
+          </div>
+          <div class="rating-row">
+            <div class="stars">★★★★★</div>
+            <span>4.9 (238 reviews)</span>
+          </div>
+          <p class="member-since">Member since March 2022</p>
+          <div class="profile-stats">
+            <div class="ps-item"><strong>156</strong><span>Sold</span></div>
+            <div class="ps-item"><strong>23</strong><span>Active</span></div>
+            <div class="ps-item"><strong>₹2.8L</strong><span>Earned</span></div>
+          </div>
+          <button class="btn-outline btn-full" onclick="showPage('sell')">+ New Listing</button>
+        </div>
+        <div class="profile-nav">
+          <a href="#" class="pnav active" onclick="switchProfileTab('listings',this)">My Listings</a>
+          <a href="#" class="pnav" onclick="switchProfileTab('sold',this)">Sold Items</a>
+          <a href="#" class="pnav" onclick="switchProfileTab('purchases',this)">Purchases</a>
+          <a href="#" class="pnav" onclick="switchProfileTab('reviews',this)">Reviews</a>
+          <a href="#" class="pnav" onclick="showPage('dashboard')">Analytics</a>
+          <a href="#" class="pnav" onclick="switchProfileTab('settings',this)">Settings</a>
+        </div>
+      </div>
+      <div class="profile-main">
+        <div class="profile-tab active" id="ptab-listings">
+          <div class="items-grid" id="my-listings-grid"></div>
+        </div>
+        <div class="profile-tab" id="ptab-sold">
+          <div class="sold-list" id="sold-list"></div>
+        </div>
+        <div class="profile-tab" id="ptab-purchases">
+          <div class="purchases-list" id="purchases-list"></div>
+        </div>
+        <div class="profile-tab" id="ptab-reviews">
+          <div class="reviews-list" id="reviews-list"></div>
+        </div>
+        <div class="profile-tab" id="ptab-settings">
+          <div class="settings-form">
+            <h3>Account Settings</h3>
+            <div class="form-grid">
+              <div class="form-field"><label>Full Name</label><input type="text" id="settings-name" value="Alex Kumar" oninput="document.getElementById('profile-name').textContent=this.value;updateAvatarFromName(this.value)"></div>
+              <div class="form-field"><label>Email</label><input type="email" value="alex@example.com"></div>
+              <div class="form-field"><label>Phone</label><input type="tel" value="+91 98765 43210"></div>
+              <div class="form-field"><label>City</label><input type="text" value="Mumbai, Maharashtra"></div>
+              <div class="form-field full"><label>Bio</label><textarea rows="3">Trusted seller since 2022. Electronics specialist. Fast shipping guaranteed!</textarea></div>
+            </div>
+            <div class="form-field">
+              <label>Notification Preferences</label>
+              <div class="check-group">
+                <label><input type="checkbox" checked> New messages</label>
+                <label><input type="checkbox" checked> Wishlist alerts</label>
+                <label><input type="checkbox" checked> Offer notifications</label>
+                <label><input type="checkbox"> Marketing emails</label>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: WISHLIST -->
+<div class="page" id="page-wishlist">
+  <div class="container">
+    <div class="page-header">
+      <h1>My Wishlist</h1>
+      <div class="wishlist-alert-setup">
+        <input type="text" placeholder="Set keyword alert (e.g., 'iPhone 13')" id="alert-keyword">
+        <button onclick="addAlert()" class="btn-primary">+ Add Alert</button>
+      </div>
+    </div>
+    <div class="alerts-section" id="alerts-section">
+      <h3>Your Price Alerts</h3>
+      <div class="alerts-list" id="alerts-list"></div>
+    </div>
+    <h3>Saved Items</h3>
+    <div class="items-grid" id="wishlist-grid"></div>
+  </div>
+</div>
+
+<!-- PAGE: DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="container">
+    <div class="dash-header">
+      <h1>Analytics Dashboard</h1>
+      <div class="dash-period">
+        <button class="dperiod active" onclick="setPeriod('7d',this)">7 Days</button>
+        <button class="dperiod" onclick="setPeriod('30d',this)">30 Days</button>
+        <button class="dperiod" onclick="setPeriod('90d',this)">90 Days</button>
+      </div>
+    </div>
+    <div class="dash-kpis">
+      <div class="kpi-card">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-val" id="kpi-revenue">₹0</div>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-change up">↑ 12% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">📦</div>
+        <div class="kpi-val" id="kpi-sold">0</div>
+        <div class="kpi-label">Items Sold</div>
+        <div class="kpi-change up">↑ 8% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">👁️</div>
+        <div class="kpi-val" id="kpi-views">0</div>
+        <div class="kpi-label">Total Views</div>
+        <div class="kpi-change up">↑ 24% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">💬</div>
+        <div class="kpi-val" id="kpi-msgs">0</div>
+        <div class="kpi-label">Messages</div>
+        <div class="kpi-change down">↓ 3% vs last period</div>
+      </div>
+    </div>
+    <div class="dash-charts">
+      <div class="chart-card">
+        <h4>Revenue Over Time</h4>
+        <canvas id="revenue-chart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <h4>Sales by Category</h4>
+        <canvas id="category-chart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="dash-tables">
+      <div class="dash-table-card">
+        <h4>Top Performing Listings</h4>
+        <table class="dash-table">
+          <thead><tr><th>Item</th><th>Views</th><th>Messages</th><th>Status</th></tr></thead>
+          <tbody id="top-listings-table"></tbody>
+        </table>
+      </div>
+      <div class="dash-table-card">
+        <h4>Recent Transactions</h4>
+        <table class="dash-table">
+          <thead><tr><th>Item</th><th>Buyer</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="transactions-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: DISPUTE -->
+<div class="page" id="page-dispute">
+  <div class="container">
+    <div class="dispute-layout">
+      <div class="dispute-info">
+        <h1>Dispute Resolution</h1>
+        <p>Our team mediates all disputes fairly. Most cases are resolved within 48 hours.</p>
+        <div class="dispute-process">
+          <div class="dp-step"><span class="dp-num">1</span><div><strong>File a Dispute</strong><p>Submit your case with evidence</p></div></div>
+          <div class="dp-step"><span class="dp-num">2</span><div><strong>Review Period</strong><p>Both parties respond (24hrs)</p></div></div>
+          <div class="dp-step"><span class="dp-num">3</span><div><strong>Mediation</strong><p>Our team reviews all evidence</p></div></div>
+          <div class="dp-step"><span class="dp-num">4</span><div><strong>Resolution</strong><p>Full/partial refund or release</p></div></div>
+        </div>
+      </div>
+      <div class="dispute-form-card">
+        <h3>File a Dispute</h3>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Order ID *</label>
+            <input type="text" placeholder="e.g., DK-2024-00145">
+          </div>
+          <div class="form-field full">
+            <label>Reason *</label>
+            <select>
+              <option>Item not received</option>
+              <option>Item not as described</option>
+              <option>Wrong item received</option>
+              <option>Item damaged in transit</option>
+              <option>Seller unresponsive</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label>Description *</label>
+            <textarea rows="4" placeholder="Describe the issue in detail..."></textarea>
+          </div>
+          <div class="form-field full">
+            <label>Attach Evidence (photos/screenshots)</label>
+            <div class="upload-small" onclick="showToast('Photo upload simulated ✓')">
+              📎 Click to attach files
+            </div>
+          </div>
+          <div class="form-field full">
+            <label>Requested Resolution</label>
+            <select>
+              <option>Full Refund</option>
+              <option>Partial Refund</option>
+              <option>Item Replacement</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary btn-full" onclick="submitDispute()">Submit Dispute</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Item Quick View Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" id="main-modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Loading Spinner -->
+<div class="page-loader" id="page-loader">
+  <div class="loader-logo">♻</div>
+</div>
+
+<script src="api.js"></script>
+<script src="app.js"></script>
+<script src="app-extra.js"></script>
+</body>
+</html>
