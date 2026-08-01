@@ -1,10 +1,6 @@
 // ===========================================
 // Seed Script — MongoDB / Mongoose Edition
 // Run with: npm run seed
-//
-// Creates 5 users + 10 listings + sample
-// conversations & messages so the DB is not
-// empty for the teacher demo.
 // ===========================================
 require('dotenv').config();
 const dns      = require('dns');
@@ -13,7 +9,6 @@ try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
 const mongoose = require('mongoose');
 const bcrypt   = require('bcryptjs');
 
-// Import all models
 const User         = require('../models/User');
 const Listing      = require('../models/Listing');
 const Conversation = require('../models/Conversation');
@@ -23,7 +18,6 @@ async function seed() {
   const mongoUri = process.env.MONGO_URI;
   if (!mongoUri || mongoUri.includes('<username>')) {
     console.error('\n❌ MONGO_URI not configured in .env!');
-    console.error('   Please add your MongoDB Atlas connection string first.\n');
     process.exit(1);
   }
 
@@ -31,7 +25,11 @@ async function seed() {
   await mongoose.connect(mongoUri);
   console.log('✅ Connected:', mongoose.connection.host);
 
-  console.log('\n🌱 Seeding DealKart database...\n');
+  console.log('\n🌱 Clearing existing demo data...');
+  await Listing.deleteMany({});
+  await Conversation.deleteMany({});
+  await Message.deleteMany({});
+  console.log('  ✅ Cleared listings, conversations, and messages.');
 
   const passwordHash = await bcrypt.hash('password123', 10);
 
@@ -56,118 +54,142 @@ async function seed() {
     userMap[u.name] = user._id;
   }
 
-  // ── Listings ──────────────────────────────
+  // ── Real Product Listings ──────────────────
   const listingsData = [
     {
       sellerName: 'Rahul Kapoor',
-      title: 'iPhone 13 Pro 256GB Space Grey',
+      title: 'iPhone 13 Pro 256GB Graphite',
       category: 'Electronics', condition: 'Like New',
       price: 42000, originalPrice: 89000,
       location: 'Mumbai, MH', pickupMethod: 'Delivery + Local Pickup',
       co2Estimate: 45,
-      description: 'Barely used. Original box, charger, all accessories included. Battery health 97%. No scratches.',
-      images: ['https://loremflickr.com/640/480/iphone,smartphone?lock=10', 'https://loremflickr.com/640/480/iphone,smartphone?lock=11']
+      description: 'Barely used for 4 months. Original box, Apple cable, battery health 98%. Scratchless body.',
+      images: [
+        'https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Priya Mehta',
-      title: 'Trek 3700 Mountain Bike 2021',
+      title: 'Trek Marlin 7 Mountain Bike 2022',
       category: 'Sports', condition: 'Excellent',
-      price: 12500, originalPrice: 28000,
+      price: 18500, originalPrice: 42000,
       location: 'Delhi, DL', pickupMethod: 'Local Pickup Only',
       co2Estimate: 120,
-      description: 'Well-maintained. Shimano gears, disc brakes. New tyres installed 3 months ago.',
-      images: ['https://loremflickr.com/640/480/mountainbike,bicycle?lock=20']
+      description: 'Well-maintained campus bike. Shimano 2x9 drivetrain, RockShox fork, hydraulic disc brakes.',
+      images: [
+        'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Arjun Sharma',
-      title: 'Sony WH-1000XM4 Noise Cancelling Headphones',
+      title: 'Sony WH-1000XM4 Wireless ANC Headphones',
       category: 'Electronics', condition: 'Like New',
-      price: 14000, originalPrice: 29990,
+      price: 14500, originalPrice: 29990,
       location: 'Bangalore, KA', pickupMethod: 'Delivery Only',
       co2Estimate: 22,
-      description: '6 months old. All original accessories included. ANC works perfectly.',
-      images: ['https://loremflickr.com/640/480/headphones,audio?lock=30', 'https://loremflickr.com/640/480/headphones,sony?lock=31']
+      description: 'Includes original carrying case, audio cable, airplane adapter. Active noise cancellation works perfectly.',
+      images: [
+        'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Sneha Tiwari',
-      title: "Levi's 511 Slim Jeans W32 L32",
-      category: 'Fashion', condition: 'Good',
-      price: 1500, originalPrice: 4500,
+      title: "Levi's Original Denim Trucker Jacket (Medium)",
+      category: 'Clothing', condition: 'Good',
+      price: 1800, originalPrice: 4999,
       location: 'Pune, MH', pickupMethod: 'Delivery + Local Pickup',
-      co2Estimate: 8,
-      description: 'Worn ~10 times. Good condition. No stains or tears.',
-      images: ['https://loremflickr.com/640/480/jeans,denim?lock=40']
+      co2Estimate: 12,
+      description: 'Classic dark indigo wash. Worn a few times, no stains or tears. Super stylish vintage look.',
+      images: [
+        'https://images.unsplash.com/photo-1542272604-780c36856f67?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Vikram Rao',
-      title: 'IKEA KALLAX Shelf Unit 2x2',
-      category: 'Home & Garden', condition: 'Good',
-      price: 3500, originalPrice: 7000,
+      title: 'IKEA Modern Wooden Bookshelf & Organizer',
+      category: 'Furniture', condition: 'Good',
+      price: 3200, originalPrice: 7500,
       location: 'Chennai, TN', pickupMethod: 'Local Pickup Only',
       co2Estimate: 35,
-      description: 'Minor scuff on corner. Easy to dismantle. Original screws included.',
-      images: ['https://loremflickr.com/640/480/bookshelf,furniture?lock=50']
+      description: 'Sturdy wooden frame, ideal for college dorms or study rooms. Clean condition, easily disassemblable.',
+      images: [
+        'https://images.unsplash.com/photo-1594620302200-9a762244a156?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Rahul Kapoor',
-      title: 'MacBook Air M1 13" 8GB 256GB',
+      title: 'Apple MacBook Air M1 13" Space Grey (8GB/256GB)',
       category: 'Electronics', condition: 'Excellent',
-      price: 65000, originalPrice: 92900,
+      price: 58000, originalPrice: 92900,
       location: 'Mumbai, MH', pickupMethod: 'Delivery + Local Pickup',
       co2Estimate: 85,
-      description: 'Battery health 97%. Original charger included. macOS Sonoma. No scratches.',
-      images: ['https://loremflickr.com/640/480/macbook,laptop?lock=60', 'https://loremflickr.com/640/480/macbook,apple?lock=61']
+      description: 'M1 chip, ultra fast, 18hr battery life. Original USB-C power adapter and cable included.',
+      images: [
+        'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Priya Mehta',
-      title: 'Nike Air Max 270 Size 42 EU',
-      category: 'Fashion', condition: 'Excellent',
-      price: 4500, originalPrice: 11000,
+      title: 'Nike Air Max 270 Red/Black (Size UK 8 / EU 42)',
+      category: 'Clothing', condition: 'Excellent',
+      price: 3800, originalPrice: 11995,
       location: 'Delhi, DL', pickupMethod: 'Delivery Only',
-      co2Estimate: 12,
-      description: 'Worn only 5 times. Sole is clean. Original box available.',
-      images: ['https://loremflickr.com/640/480/sneakers,shoes?lock=70']
+      co2Estimate: 14,
+      description: 'Super comfortable air unit cushioning. Clean soles, worn only 3 times indoors.',
+      images: [
+        'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Arjun Sharma',
-      title: 'Canon EOS 600D DSLR + 18-55mm Lens',
+      title: 'Canon EOS 1500D DSLR Camera with 18-55mm IS II Lens',
       category: 'Electronics', condition: 'Good',
-      price: 18000, originalPrice: 55000,
+      price: 19500, originalPrice: 47995,
       location: 'Bangalore, KA', pickupMethod: 'Delivery + Local Pickup',
       co2Estimate: 65,
-      description: 'Shutter count ~12k. Clean sensor. Box and accessories included.',
-      images: ['https://loremflickr.com/640/480/dslr,camera?lock=80', 'https://loremflickr.com/640/480/canon,camera?lock=81']
+      description: '24.1 MP APS-C CMOS Sensor, Built-in Wi-Fi & NFC. Includes battery, charger, 16GB SD card, and camera bag.',
+      images: [
+        'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Sneha Tiwari',
-      title: 'Yamaha F310 Acoustic Guitar',
+      title: 'Yamaha F310 Full Size Acoustic Guitar (Natural Finish)',
       category: 'Music', condition: 'Good',
-      price: 5500, originalPrice: 13000,
+      price: 5200, originalPrice: 11490,
       location: 'Pune, MH', pickupMethod: 'Local Pickup Only',
       co2Estimate: 30,
-      description: 'New strings last month. Minor pick scratches on body. Great for beginners.',
-      images: ['https://loremflickr.com/640/480/acousticguitar,guitar?lock=90']
+      description: 'Spruce top acoustic guitar with warm, rich tone. Includes padded gig bag, picks, and spare string set.',
+      images: [
+        'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=800&auto=format&fit=crop'
+      ]
     },
     {
       sellerName: 'Vikram Rao',
-      title: 'PS5 DualSense Controller White',
+      title: 'Sony PlayStation 5 DualSense Wireless Controller',
       category: 'Electronics', condition: 'Like New',
-      price: 4800, originalPrice: 6990,
+      price: 3900, originalPrice: 6390,
       location: 'Chennai, TN', pickupMethod: 'Delivery Only',
       co2Estimate: 15,
-      description: 'Used only 3-4 times. Original box included. All buttons work perfectly.',
-      images: ['https://loremflickr.com/640/480/gamecontroller,gaming?lock=100']
+      description: 'Haptic feedback & dynamic trigger effects. Tested and works 100% like new. Original box available.',
+      images: [
+        'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=800&auto=format&fit=crop'
+      ]
     },
   ];
 
   const listingIds = [];
   for (const l of listingsData) {
-    const exists = await Listing.findOne({ title: l.title });
-    if (exists) {
-      console.log(`  ⏭️  Listing exists: ${l.title.substring(0, 40)}...`);
-      listingIds.push({ id: exists._id, sellerId: exists.seller, buyerName: l.sellerName === 'Rahul Kapoor' ? 'Priya Mehta' : 'Rahul Kapoor' });
-      continue;
-    }
     const listing = await Listing.create({
       seller:        userMap[l.sellerName],
       title:         l.title,
@@ -182,65 +204,38 @@ async function seed() {
       co2Estimate:   l.co2Estimate,
       images:        l.images,
       status:        'active',
-      views:         Math.floor(Math.random() * 200)
+      views:         Math.floor(Math.random() * 200) + 12
     });
     console.log(`  ✅ Created listing: ${l.title.substring(0, 40)}...`);
-    listingIds.push({ id: listing._id, sellerId: userMap[l.sellerName], buyerName: l.sellerName === 'Rahul Kapoor' ? 'Priya Mehta' : 'Rahul Kapoor' });
+    listingIds.push({ id: listing._id, sellerId: userMap[l.sellerName] });
   }
 
-  // ── Sample Conversations & Messages ───────
-  // Create 3 conversations with messages so the messages collection is populated
-  const sampleConvs = [
-    { listingIdx: 0, buyerName: 'Priya Mehta',  messages: ['Is this still available?', 'Yes, it is! Pick it up anytime.', 'Can you do ₹40,000?', 'Best I can do is ₹41,000.'] },
-    { listingIdx: 2, buyerName: 'Rahul Kapoor', messages: ['What is the battery life like?', 'About 30 hours with ANC off. Great condition!'] },
-    { listingIdx: 5, buyerName: 'Sneha Tiwari', messages: ['Does the MacBook come with the original charger?', 'Yes, MagSafe charger is included.', 'I will take it!'] },
-  ];
+  // ── Sample Conversations ──────────────────
+  if (listingIds.length >= 3) {
+    const conv1 = await Conversation.create({
+      listing: listingIds[0].id,
+      buyer: userMap['Priya Mehta'],
+      seller: userMap['Rahul Kapoor']
+    });
+    await Message.create({ conversation: conv1._id, sender: userMap['Priya Mehta'], type: 'text', body: 'Hi Rahul! Is this iPhone 13 Pro still available?' });
+    await Message.create({ conversation: conv1._id, sender: userMap['Rahul Kapoor'], type: 'text', body: 'Yes Priya! It is available in pristine condition.' });
 
-  for (const sc of sampleConvs) {
-    const listingInfo = listingIds[sc.listingIdx];
-    const buyerId = userMap[sc.buyerName];
-    if (!buyerId || !listingInfo) continue;
+    const conv2 = await Conversation.create({
+      listing: listingIds[2].id,
+      buyer: userMap['Rahul Kapoor'],
+      seller: userMap['Arjun Sharma']
+    });
+    await Message.create({ conversation: conv2._id, sender: userMap['Rahul Kapoor'], type: 'text', body: 'Hey Arjun! How is the battery life on these headphones?' });
+    await Message.create({ conversation: conv2._id, sender: userMap['Arjun Sharma'], type: 'text', body: 'Battery gives ~30 hours with Noise Cancelling enabled!' });
 
-    let conv = await Conversation.findOne({ listing: listingInfo.id, buyer: buyerId });
-    if (!conv) {
-      conv = await Conversation.create({
-        listing: listingInfo.id,
-        buyer:   buyerId,
-        seller:  listingInfo.sellerId
-      });
-      console.log(`  ✅ Created conversation for listing index ${sc.listingIdx}`);
-    }
-
-    const existingMsgs = await Message.countDocuments({ conversation: conv._id });
-    if (existingMsgs === 0) {
-      for (let i = 0; i < sc.messages.length; i++) {
-        const isEven = i % 2 === 0;
-        await Message.create({
-          conversation: conv._id,
-          sender:       isEven ? buyerId : listingInfo.sellerId,
-          type:         'text',
-          body:         sc.messages[i],
-          read:         true
-        });
-      }
-      console.log(`  ✅ Created ${sc.messages.length} messages in conversation`);
-    }
+    console.log('  ✅ Created sample conversations & messages.');
   }
 
-  console.log('\n🎉 Seeding complete!\n');
-  console.log('📊 Test login credentials (password: password123):');
-  console.log('   rahul@example.com  — Rahul Kapoor (Verified seller)');
-  console.log('   priya@example.com  — Priya Mehta  (Verified seller)');
-  console.log('   arjun@example.com  — Arjun Sharma (Verified seller)');
-  console.log('   sneha@example.com  — Sneha Tiwari (Seller)');
-  console.log('   vikram@example.com — Vikram Rao   (Verified seller)\n');
-  console.log('🔗 Admin stats: http://localhost:4000/api/admin/stats\n');
-
-  await mongoose.disconnect();
+  console.log('\n🎉 DealKart database seeded successfully!\n');
   process.exit(0);
 }
 
 seed().catch(err => {
-  console.error('❌ Seed failed:', err.message);
+  console.error('\n❌ Seed failed:', err);
   process.exit(1);
 });
