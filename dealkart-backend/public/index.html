@@ -126,6 +126,14 @@
     .nav-wl:hover { background: var(--surface2); }
     .wl-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); display: none; box-shadow: 0 0 8px var(--orange); }
     .wl-dot.show { display: block; }
+    /* Nav icon buttons (boxed) */
+    .nav-icon-group { display: flex; align-items: center; gap: 6px; }
+    .nav-icon-btn { position: relative; width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-size: 17px; color: var(--text); flex-shrink: 0; }
+    .nav-icon-btn:hover { background: rgba(124,58,237,0.15); border-color: rgba(124,58,237,0.4); color: #c4b5fd; transform: translateY(-1px); }
+    .nav-icon-btn .nib-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); display: none; box-shadow: 0 0 6px var(--orange); border: 1.5px solid var(--bg); }
+    .nav-icon-btn .nib-dot.show { display: block; }
+    .nav-icon-btn .nib-msg-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--violet); display: none; box-shadow: 0 0 6px var(--violet); border: 1.5px solid var(--bg); }
+    .nav-icon-btn .nib-msg-dot.show { display: block; }
 
     .btn-login { padding: 9px 18px; border-radius: 50px; border: 1px solid var(--border2); color: var(--text); font-size: 13px; font-weight: 500; transition: all 0.2s; }
     .btn-login:hover { background: var(--surface2); }
@@ -138,15 +146,17 @@
     .u-menu { position: relative; }
     .u-av { width: 36px; height: 36px; border-radius: 50%; background: var(--grad-btn); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; background-clip: padding-box; transition: all 0.2s; position: relative; }
     .u-av::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: var(--grad); z-index: -1; }
-    .u-dd { position: absolute; top: calc(100% + 12px); right: 0; width: 200px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-lg); display: none; }
-    .u-dd.open { display: block; }
-    .u-dd-head { padding: 14px 16px; border-bottom: 1px solid var(--border); }
-    .u-dd-head strong { display: block; font-size: 13px; }
-    .u-dd-head span { font-size: 12px; color: var(--muted); }
-    .u-dd-item { display: flex; align-items: center; gap: 9px; padding: 11px 16px; font-size: 13px; color: var(--text); transition: background 0.15s; width: 100%; text-align: left; }
-    .u-dd-item:hover { background: var(--surface2); }
-    .u-dd-item.red { color: var(--danger); }
-    .u-dd-sep { border-top: 1px solid var(--border); }
+    .u-dd { position: absolute; top: calc(100% + 12px); right: 0; width: 220px; border-radius: 16px; overflow: hidden; background: #0d0d1a !important; backdrop-filter: blur(32px); border: 1px solid rgba(124,58,237,0.35) !important; box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 0 1px rgba(124,58,237,0.15), 0 8px 32px rgba(124,58,237,0.2); display: none; }
+    .u-dd.open { display: block; animation: ddFadeIn 0.18s ease; }
+    @keyframes ddFadeIn { from { opacity:0; transform:translateY(-6px) scale(0.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .u-dd-head { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(124,58,237,0.08); }
+    .u-dd-head strong { display: block; font-size: 13px; color: #f1f5f9; }
+    .u-dd-head span { font-size: 12px; color: rgba(241,245,249,0.55); }
+    .u-dd-item { display: flex; align-items: center; gap: 9px; padding: 11px 16px; font-size: 13px; color: #e2e8f0; transition: background 0.15s; width: 100%; text-align: left; }
+    .u-dd-item:hover { background: rgba(124,58,237,0.18); color: #fff; }
+    .u-dd-item.red { color: #f87171; }
+    .u-dd-item.red:hover { background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .u-dd-sep { border-top: 1px solid rgba(255,255,255,0.08); margin: 4px 0; }
 
     /* ─── CATEGORY BAR ───────────────────────────────────── */
     .cat-bar {
@@ -433,32 +443,87 @@
     .tip-highlight { background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2); border-radius: 12px; padding: 14px; margin-bottom: 20px; font-size: 13px; color: #c4b5fd; }
 
     /* ─── MESSAGES ───────────────────────────────────────── */
-    .msgs-wrap { display: grid; grid-template-columns: 280px 1fr; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); margin: 20px 0 40px; min-height: calc(100vh - 200px); }
-    .conv-panel { border-right: 1px solid var(--border); background: var(--surface); overflow-y: auto; }
-    .conv-hd { padding: 16px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; }
-    .conv-item { display: flex; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+    .msgs-page { padding: 20px 0 60px; }
+    .msgs-page-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .msgs-page-hd h1 { font-size: 24px; font-weight: 700; }
+    .msgs-unread-pill { background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); border-radius: 50px; padding: 4px 14px; font-size: 12px; color: #c4b5fd; font-weight: 600; }
+    .msgs-wrap { display: grid; grid-template-columns: 300px 1fr; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); min-height: calc(100vh - 230px); max-height: calc(100vh - 130px); }
+    .conv-panel { border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+    .conv-hd { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+    .conv-hd-title { font-size: 15px; font-weight: 700; }
+    .conv-search { width: 100%; padding: 8px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 50px; font-size: 12px; color: var(--text); outline: none; font-family: inherit; transition: border-color 0.2s; }
+    .conv-search:focus { border-color: var(--violet); }
+    .conv-search::placeholder { color: var(--muted); }
+    .conv-list { flex: 1; overflow-y: auto; }
+    .conv-list::-webkit-scrollbar { width: 4px; }
+    .conv-list::-webkit-scrollbar-track { background: transparent; }
+    .conv-list::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.3); border-radius: 2px; }
+    .conv-item { display: flex; gap: 11px; padding: 13px 15px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; position: relative; }
     .conv-item:hover { background: var(--surface2); }
-    .conv-item.on { background: rgba(124,58,237,0.12); }
-    .c-av2 { width: 40px; height: 40px; border-radius: 50%; background: var(--grad-btn); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .conv-item.on { background: rgba(124,58,237,0.12); border-left: 3px solid var(--violet); }
+    .conv-item.unread .c-nm { color: #fff; font-weight: 700; }
+    .conv-item.unread .c-pv { color: rgba(241,245,249,0.8); }
+    .c-av2 { width: 42px; height: 42px; border-radius: 50%; background: var(--grad-btn); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+    .c-unread-dot { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--violet); border: 2px solid var(--bg); font-size: 7px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
     .c-inf { flex: 1; min-width: 0; }
-    .c-nm { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .c-row1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+    .c-nm { font-size: 13px; font-weight: 600; color: var(--text); }
+    .c-tm { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
     .c-pv { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .c-tm { font-size: 11px; color: var(--muted); white-space: nowrap; }
-    .chat-panel { display: flex; flex-direction: column; background: var(--bg); }
-    .chat-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--surface); }
-    .chat-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 300px; }
-    .bubble { max-width: 60%; padding: 10px 15px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
+    .c-listing { font-size: 11px; color: var(--violet); opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+    .chat-panel { display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+    .chat-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--surface); flex-shrink: 0; }
+    .ch-av { width: 38px; height: 38px; border-radius: 50%; background: var(--grad-btn); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ch-info { flex: 1; min-width: 0; }
+    .ch-info h4 { font-size: 14px; font-weight: 700; margin: 0; }
+    .ch-info span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .ch-view-btn { padding: 7px 14px; border-radius: 50px; border: 1px solid rgba(124,58,237,0.4); color: #c4b5fd; font-size: 12px; font-weight: 600; transition: all 0.2s; cursor: pointer; background: rgba(124,58,237,0.08); white-space: nowrap; }
+    .ch-view-btn:hover { background: rgba(124,58,237,0.2); }
+    .chat-msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msgs::-webkit-scrollbar { width: 4px; }
+    .chat-msgs::-webkit-scrollbar-track { background: transparent; }
+    .chat-msgs::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.25); border-radius: 2px; }
+    .bubble { max-width: 65%; padding: 10px 15px; border-radius: 16px; font-size: 13px; line-height: 1.55; word-break: break-word; }
     .bubble.me { background: var(--grad-btn); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 4px 16px var(--glow-v); }
-    .bubble.them { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
-    .b-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .bubble.them { background: var(--surface2); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; color: var(--text); }
+    .b-time { font-size: 10px; opacity: 0.6; margin-top: 4px; }
     .b-time.r { text-align: right; }
-    .chat-inp-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: var(--surface); }
+    /* Offer bubble */
+    .offer-bubble { max-width: 280px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(124,58,237,0.4); box-shadow: 0 4px 20px rgba(124,58,237,0.2); }
+    .offer-bubble.me { align-self: flex-end; }
+    .offer-bubble.them { align-self: flex-start; }
+    .ob-hd { background: rgba(124,58,237,0.15); padding: 10px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #c4b5fd; }
+    .ob-amt { background: rgba(124,58,237,0.08); padding: 12px 14px; font-size: 22px; font-weight: 700; color: #fff; }
+    .ob-status { padding: 8px 14px; font-size: 12px; color: var(--muted); background: var(--surface); }
+    .ob-actions { display: flex; gap: 8px; padding: 10px 14px; background: var(--surface); border-top: 1px solid var(--border); }
+    .ob-accept { flex: 1; padding: 7px; border-radius: 8px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .ob-accept:hover { background: rgba(16,185,129,0.3); }
+    .ob-decline { flex: 1; padding: 7px; border-radius: 8px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .ob-decline:hover { background: rgba(239,68,68,0.25); }
+    .chat-inp-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; background: var(--surface); flex-shrink: 0; }
+    .offer-bar { display: none; background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.25); border-radius: 12px; padding: 10px 14px; }
+    .offer-bar.show { display: block; }
+    .offer-bar label { font-size: 11px; font-weight: 700; color: #c4b5fd; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
+    .offer-bar-row { display: flex; gap: 8px; }
+    .offer-inp { flex: 1; padding: 8px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(124,58,237,0.3); border-radius: 50px; font-size: 13px; color: var(--text); outline: none; font-family: inherit; }
+    .offer-inp:focus { border-color: var(--violet); }
+    .offer-send-btn { padding: 8px 18px; background: var(--violet); color: #fff; border-radius: 50px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .offer-send-btn:hover { background: #6d28d9; }
+    .chat-inp-main { display: flex; gap: 8px; }
     .chat-inp { flex: 1; padding: 10px 16px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 50px; font-size: 13px; color: var(--text); outline: none; font-family: inherit; transition: all 0.2s; }
     .chat-inp:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--glow-v); }
-    .chat-send-btn { padding: 10px 20px; background: var(--grad-btn); color: #fff; border-radius: 50px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px var(--glow-v); transition: all 0.2s; }
+    .chat-inp::placeholder { color: var(--muted); }
+    .chat-send-btn { padding: 10px 20px; background: var(--grad-btn); color: #fff; border-radius: 50px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px var(--glow-v); transition: all 0.2s; cursor: pointer; }
     .chat-send-btn:hover { transform: translateY(-1px); }
-    .no-conv { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); text-align: center; padding: 40px; }
-    .no-conv-ic { font-size: 48px; }
+    .offer-toggle-btn { padding: 10px 14px; background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.3); color: #c4b5fd; border-radius: 50px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .offer-toggle-btn:hover { background: rgba(124,58,237,0.2); }
+    .no-conv { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); text-align: center; padding: 40px; }
+    .no-conv-ic { font-size: 56px; }
+    .no-conv h3 { font-size: 16px; font-weight: 600; color: var(--text); margin: 0; }
+    .no-conv p { font-size: 13px; max-width: 240px; }
+    /* Unread badge on nav */
+    .msg-nav-badge { display: none; background: var(--violet); color: #fff; font-size: 9px; font-weight: 700; border-radius: 50%; width: 16px; height: 16px; align-items: center; justify-content: center; margin-left: 4px; }
+    .msg-nav-badge.show { display: inline-flex; }
 
     /* ─── PROFILE ────────────────────────────────────────── */
     .prof-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 22px; padding: 24px 0 60px; }
@@ -566,8 +631,18 @@
   </div>
 
   <div class="nav-right">
-    <div class="nav-wl" onclick="goto('wishlist')" title="Wishlist">
-      ♡<span class="wl-dot" id="wl-dot"></span>
+    <!-- Nav icon group: Wishlist + Messages -->
+    <div class="nav-icon-group">
+      <!-- Wishlist -->
+      <div class="nav-icon-btn" onclick="goto('wishlist')" title="Wishlist">
+        ♡
+        <span class="nib-dot" id="wl-dot"></span>
+      </div>
+      <!-- Messages -->
+      <div class="nav-icon-btn" id="nav-msg-btn" onclick="if(me){goto('messages')}else{window.location='/auth.html'}" title="Messages">
+        💬
+        <span class="nib-msg-dot" id="nav-msg-dot"></span>
+      </div>
     </div>
 
     <!-- Logged out -->
@@ -587,7 +662,7 @@
             <span id="dd-em"></span>
           </div>
           <button class="u-dd-item" onclick="goto('profile');closeDD()">👤 My Profile</button>
-          <button class="u-dd-item" onclick="goto('messages');closeDD()">💬 Messages</button>
+          <button class="u-dd-item" onclick="goto('messages');closeDD()">💬 Messages <span class="msg-nav-badge" id="msg-nav-badge"></span></button>
           <button class="u-dd-item" onclick="goto('wishlist');closeDD()">♡ Wishlist</button>
           <div class="u-dd-sep"></div>
           <button class="u-dd-item red" onclick="doLogout();closeDD()">🚪 Logout</button>
@@ -944,6 +1019,81 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════
+     MESSAGES PAGE
+════════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-messages">
+  <div class="wrap msgs-page">
+    <div class="msgs-page-hd">
+      <h1>💬 Messages</h1>
+      <div class="msgs-unread-pill" id="msgs-unread-pill">Loading...</div>
+    </div>
+    <div class="msgs-wrap">
+
+      <!-- ── LEFT: Conversation List ── -->
+      <div class="conv-panel">
+        <div class="conv-hd">
+          <div class="conv-hd-title">Conversations</div>
+          <input class="conv-search" id="conv-search" type="text" placeholder="🔍 Search by name or item…" oninput="filterConvs(this.value)">
+        </div>
+        <div class="conv-list" id="conv-list">
+          <div class="no-conv">
+            <div class="no-conv-ic">💬</div>
+            <h3>No conversations yet</h3>
+            <p>Message a seller to buy something and your chats will appear here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Chat Window ── -->
+      <div class="chat-panel">
+        <!-- Placeholder when no chat selected -->
+        <div class="no-conv" id="chat-placeholder">
+          <div class="no-conv-ic">✉️</div>
+          <h3>Select a conversation</h3>
+          <p>Choose a chat from the left to start messaging.</p>
+        </div>
+
+        <!-- Active chat view -->
+        <div id="chat-active" style="display:none;flex-direction:column;height:100%;overflow:hidden">
+          <!-- Chat header -->
+          <div class="chat-hdr" id="chat-hdr">
+            <div class="ch-av" id="chat-av">?</div>
+            <div class="ch-info">
+              <h4 id="chat-name">—</h4>
+              <span id="chat-listing">—</span>
+            </div>
+            <button class="ch-view-btn" id="chat-view-btn" onclick="viewListingFromChat()">View Item →</button>
+          </div>
+
+          <!-- Messages area -->
+          <div class="chat-msgs" id="chat-msgs"></div>
+
+          <!-- Input area -->
+          <div class="chat-inp-row">
+            <!-- Offer bar (hidden by default) -->
+            <div class="offer-bar" id="offer-bar">
+              <label>💰 Make an Offer</label>
+              <div class="offer-bar-row">
+                <input class="offer-inp" id="offer-inp" type="number" placeholder="Enter amount ₹" min="1">
+                <button class="offer-send-btn" onclick="chatSendOffer()">Send Offer</button>
+              </div>
+            </div>
+            <!-- Text input row -->
+            <div class="chat-inp-main">
+              <button class="offer-toggle-btn" id="offer-toggle" onclick="toggleOfferBar()">💰 Offer</button>
+              <input class="chat-inp" id="chat-inp" type="text" placeholder="Type a message…"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend();}">
+              <button class="chat-send-btn" onclick="chatSend()">Send ↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
      WISHLIST PAGE
 ════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-wishlist">
@@ -1065,6 +1215,165 @@ function goto(name) {
   if (name==='profile')  loadProfile();
   if (name==='wishlist') loadWLPage();
   if (name==='admin')    loadAdmin();
+}
+
+// ── MESSAGES / CHAT ───────────────────────────────────────────────────
+let _convs = [];
+let _activeConvId = null;
+let _activeListingId = null;
+
+async function loadConvs() {
+  if (!me) { toast('Please login to view messages', 'err'); goto('home'); return; }
+  $('conv-list').innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">Loading conversations…</div>`;
+  try {
+    const { conversations } = await req('/conversations');
+    _convs = conversations || [];
+    renderConvList(_convs);
+    const unread = _convs.reduce((s, c) => s + (c.unread || 0), 0);
+    $('msgs-unread-pill').textContent = unread > 0 ? `${unread} unread` : `${_convs.length} conversations`;
+    const badge = $('msg-nav-badge');
+    if (badge) { badge.textContent = unread || ''; badge.className = 'msg-nav-badge' + (unread > 0 ? ' show' : ''); }
+    const navDot = $('nav-msg-dot');
+    if (navDot) navDot.className = 'nib-msg-dot' + (unread > 0 ? ' show' : '');
+  } catch(e) {
+    $('conv-list').innerHTML = `<div style="padding:24px;text-align:center;color:var(--danger);font-size:13px">${esc(e.message)}</div>`;
+  }
+}
+
+function renderConvList(list) {
+  if (!list.length) {
+    $('conv-list').innerHTML = `<div class="no-conv"><div class="no-conv-ic">💬</div><h3>No conversations yet</h3><p>Browse listings and tap "Message Seller" to start chatting.</p></div>`;
+    return;
+  }
+  $('conv-list').innerHTML = list.map(c => {
+    const initials = (c.withUser?.name || 'U').trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    const isActive = _activeConvId && String(c.id) === String(_activeConvId);
+    return `<div class="conv-item ${c.unread ? 'unread' : ''} ${isActive ? 'on' : ''}" onclick="openConv('${c.id}','${esc(c.withUser?.name||'User')}','${esc(c.listingTitle||'')}','${c.listingId||''}')">
+      <div class="c-av2">${initials}${c.unread ? `<div class="c-unread-dot">${c.unread > 9 ? '9+' : c.unread}</div>` : ''}</div>
+      <div class="c-inf">
+        <div class="c-row1"><span class="c-nm">${esc(c.withUser?.name||'User')}</span><span class="c-tm">${fmtConvTime(c.lastMessageTime)}</span></div>
+        <div class="c-listing">📦 ${esc(c.listingTitle||'')}</div>
+        <div class="c-pv">${esc(c.lastMessage || 'New conversation')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterConvs(q) {
+  if (!q.trim()) { renderConvList(_convs); return; }
+  const lq = q.toLowerCase();
+  renderConvList(_convs.filter(c =>
+    (c.withUser?.name||'').toLowerCase().includes(lq) ||
+    (c.listingTitle||'').toLowerCase().includes(lq)
+  ));
+}
+
+function fmtConvTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), diff = Date.now() - d;
+  if (diff < 60000) return 'Just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h';
+  if (diff < 604800000) return Math.floor(diff/86400000) + 'd';
+  return d.toLocaleDateString('en-IN', {day:'numeric',month:'short'});
+}
+
+async function openConv(convId, withName, listingTitle, listingId) {
+  _activeConvId = convId;
+  _activeListingId = listingId;
+  // Update active state in list
+  renderConvList(_convs);
+  // Update header
+  const initials = withName.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+  $('chat-av').textContent = initials;
+  $('chat-name').textContent = withName;
+  $('chat-listing').textContent = listingTitle;
+  // Show chat
+  $('chat-placeholder').style.display = 'none';
+  const ca = $('chat-active');
+  ca.style.display = 'flex';
+  // Load messages
+  $('chat-msgs').innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">Loading messages…</div>`;
+  try {
+    const { messages } = await req(`/conversations/${convId}/messages`);
+    renderChatMsgs(messages);
+    // Mark conv as read in local cache
+    _convs = _convs.map(c => String(c.id) === String(convId) ? {...c, unread: 0} : c);
+  } catch(e) {
+    $('chat-msgs').innerHTML = `<div style="color:var(--danger);font-size:13px;padding:16px">${esc(e.message)}</div>`;
+  }
+}
+
+function renderChatMsgs(messages) {
+  const el = $('chat-msgs');
+  if (!messages.length) {
+    el.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:32px">No messages yet. Say hello! 👋</div>`;
+    return;
+  }
+  el.innerHTML = messages.map(m => {
+    const cls = m.isMe ? 'me' : 'them';
+    const t = `<div class="b-time ${m.isMe ? 'r' : ''}">${fmt(m.createdAt)}</div>`;
+    if (m.type === 'offer') {
+      const statusMap = { accepted: '✅ Accepted', declined: '❌ Declined', countered: '↩️ Countered', pending: '⏳ Waiting for response' };
+      const canRespond = m.offerStatus === 'pending' && !m.isMe;
+      return `<div class="offer-bubble ${cls}">
+        <div class="ob-hd">💰 ${m.isMe ? 'Your Offer' : 'Offer Received'}</div>
+        <div class="ob-amt">₹${Number(m.offerAmount).toLocaleString('en-IN')}</div>
+        <div class="ob-status">${statusMap[m.offerStatus] || ''}</div>
+        ${canRespond ? `<div class="ob-actions"><button class="ob-accept" onclick="chatRespondOffer('${m.id}','accept')">✅ Accept</button><button class="ob-decline" onclick="chatRespondOffer('${m.id}','decline')">❌ Decline</button></div>` : ''}
+      </div>${t}`;
+    }
+    return `<div class="bubble ${cls}">${esc(m.body||'')}${t}</div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function chatSend() {
+  const inp = $('chat-inp');
+  const text = inp.value.trim();
+  if (!text || !_activeConvId) return;
+  inp.value = '';
+  try {
+    await req(`/conversations/${_activeConvId}/messages`, { method: 'POST', body: { body: text } });
+    const { messages } = await req(`/conversations/${_activeConvId}/messages`);
+    renderChatMsgs(messages);
+    // Update preview in list
+    _convs = _convs.map(c => String(c.id) === String(_activeConvId) ? {...c, lastMessage: text, lastMessageTime: new Date().toISOString()} : c);
+    renderConvList(_convs);
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+async function chatSendOffer() {
+  const inp = $('offer-inp');
+  const amount = parseInt(inp.value);
+  if (!amount || amount <= 0 || !_activeConvId) { toast('Enter a valid offer amount', 'err'); return; }
+  try {
+    await req(`/conversations/${_activeConvId}/offers`, { method: 'POST', body: { amount } });
+    inp.value = '';
+    toggleOfferBar();
+    const { messages } = await req(`/conversations/${_activeConvId}/messages`);
+    renderChatMsgs(messages);
+    toast('Offer sent! 💰', 'ok');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+async function chatRespondOffer(msgId, action) {
+  try {
+    await req(`/conversations/messages/${msgId}/offer`, { method: 'PUT', body: { action } });
+    const { messages } = await req(`/conversations/${_activeConvId}/messages`);
+    renderChatMsgs(messages);
+    toast(action === 'accept' ? '✅ Offer accepted!' : 'Offer declined', action === 'accept' ? 'ok' : 'def');
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+function toggleOfferBar() {
+  const bar = $('offer-bar');
+  const isShowing = bar.classList.toggle('show');
+  $('offer-toggle').textContent = isShowing ? '✕ Cancel' : '💰 Offer';
+}
+
+function viewListingFromChat() {
+  if (_activeListingId) openItem(_activeListingId);
 }
 
 // ── AUTH CHECK ────────────────────────────────────────────────────────
