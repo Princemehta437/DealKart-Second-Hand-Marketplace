@@ -8,107 +8,69 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     /* ─── RESET & BASE ────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
+      background: radial-gradient(circle at 50% 15%, rgba(37, 99, 235, 0.16) 0%, transparent 65%), #090d16;
+      color: #f8fafc;
       min-height: 100vh;
-      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
     }
     a { text-decoration: none; color: inherit; }
     button { cursor: pointer; border: none; background: none; font-family: inherit; }
     input, select { font-family: inherit; }
 
-    /* ─── DESIGN TOKENS ───────────────────────────────────── */
-    :root {
-      --bg:        #f8fafc;
-      --surface:   #ffffff;
-      --surface2:  #f1f5f9;
-      --border:    #e2e8f0;
-      --border2:   #cbd5e1;
-      --text:      #0f172a;
-      --muted:     #64748b;
-      --violet:    #2563eb;
-      --cyan:      #0284c7;
-      --orange:    #ea580c;
-      --success:   #059669;
-      --danger:    #dc2626;
-      --glow-v:    rgba(37, 99, 235, 0.12);
-      --grad:      #2563eb;
-      --grad-btn:  #2563eb;
+    /* ─── UNIFIED AUTH CONTAINER ─────────────────────────── */
+    .auth-container {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
     }
 
-    /* ─── STATIC BACKGROUND ───────────────────────────────── */
-    body {
-      background: #0b0f19;
-      color: #f8fafc;
+    /* Top Brand Header */
+    .auth-header {
+      text-align: center;
+      margin-bottom: 24px;
+      cursor: pointer;
     }
-
-    /* ─── AUTH LAYOUT ─────────────────────────────────────── */
-    .auth-page {
-      position: relative; z-index: 2;
-      display: grid; grid-template-columns: 1fr 1fr;
-      min-height: 100vh;
-      background: #0b0f19;
+    .auth-logo {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
     }
-
-    /* ─── LEFT VISUAL ─────────────────────────────────────── */
-    .auth-left {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 60px 50px; position: relative; overflow: hidden;
-      background: #0f172a;
-      color: #f8fafc;
-      border-right: 1px solid #1e293b;
-    }
-    .auth-left::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.18) 0%, transparent 60%);
-    }
-    .al-content { position: relative; z-index: 1; text-align: center; max-width: 420px; }
-
-    /* Logo */
-    .auth-logo { font-size: 30px; font-weight: 800; margin-bottom: 12px; cursor: pointer; color: #ffffff; letter-spacing: -0.5px; }
     .auth-logo span { color: #3b82f6; }
-    /* Static Clean Visual Card */
-    .static-feature-card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 28px;
-      margin-bottom: 28px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-      text-align: left;
+    .auth-sub {
+      font-size: 13.5px;
+      color: #94a3b8;
+      line-height: 1.5;
+      max-width: 380px;
+      margin: 0 auto;
     }
-    .static-feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: #f8fafc; }
-    .static-feat-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-    .static-feat-row:last-child { margin-bottom: 0; }
-    .static-feat-row .s-ico { width: 38px; height: 38px; border-radius: 10px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-    .static-feat-row .s-t { font-size: 13px; font-weight: 600; color: #f8fafc; }
-    .static-feat-row .s-d { font-size: 11px; color: #94a3b8; }
 
-    /* ─── RIGHT FORM PANEL ────────────────────────────────── */
-    .auth-right {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 40px 50px; overflow-y: auto;
-      background: radial-gradient(circle at 75% 25%, rgba(37, 99, 235, 0.12) 0%, transparent 55%), #0b0f19;
-    }
+    /* Single Form Card */
     .form-panel {
-      width: 100%; max-width: 440px;
+      width: 100%;
       background: #111827;
       border: 1px solid #1f2937;
-      border-radius: 20px;
+      border-radius: 24px;
       padding: 36px 32px;
-      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
     }
 
-    .back-btn {
-      color: #94a3b8; font-size: 13px; font-weight: 500; transition: color 0.2s;
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: #94a3b8; font-size: 13px; font-weight: 500;
+      margin-bottom: 20px; transition: color 0.2s;
     }
-    .back-btn:hover { color: #3b82f6; }
+    .back-link:hover { color: #3b82f6; }
 
     /* Tabs */
     .auth-tabs { display: flex; background: #0b0f19; border: 1px solid #1f2937; border-radius: 12px; padding: 4px; margin-bottom: 26px; }
@@ -135,6 +97,7 @@
     }
     .fi:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.25); background: #0b0f19; }
     .fi::placeholder { color: #64748b; }
+
     /* Dropdown for select */
     select.fi {
       background-color: #0b0f19;
@@ -145,15 +108,7 @@
       background-position: right 14px center;
       padding-right: 38px;
     }
-    select.fi option {
-      background-color: #0f172a;
-      color: #ffffff;
-    }
-    select.fi option:hover,
-    select.fi option:checked {
-      background-color: #2563eb;
-      color: #ffffff;
-    }
+    select.fi option { background-color: #0f172a; color: #ffffff; }
     .f2g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     /* Submit button */
@@ -163,145 +118,53 @@
       box-shadow: 0 4px 16px rgba(37,99,235,0.3); transition: all 0.2s; margin-top: 4px;
     }
     .auth-btn:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
-    .auth-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .auth-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* Form switch text */
     .form-switch { text-align: center; margin-top: 18px; font-size: 13px; color: #94a3b8; }
     .form-switch a { color: #3b82f6; font-weight: 600; cursor: pointer; }
     .form-switch a:hover { color: #60a5fa; text-decoration: underline; }
 
-    /* Divider */
-    .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
-    .divider::before, .divider::after { content:''; flex:1; height:1px; background:#1f2937; }
-    .divider span { font-size: 12px; color: #94a3b8; white-space: nowrap; }
-
-    /* Back link */
-    .back-link { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #94a3b8; cursor: pointer; margin-bottom: 24px; transition: color 0.2s; }
-    .back-link:hover { color: #3b82f6; }
+    /* Bottom Feature Badges Bar */
+    .auth-features-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .af-item {
+      font-size: 12px;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(17, 24, 39, 0.7);
+      border: 1px solid #1f2937;
+      padding: 6px 14px;
+      border-radius: 50px;
+    }
+    .af-item i { color: #3b82f6; font-size: 11px; }
 
     /* Success screen */
     .success-screen { text-align: center; padding: 20px 0; display: none; }
     .success-screen .suc-icon { font-size: 60px; margin-bottom: 16px; }
     .success-screen h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-    .success-screen p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .success-screen p { font-size: 14px; color: #94a3b8; margin-bottom: 24px; }
 
     /* Form content panels */
     .form-content { display: none; }
     .form-content.on { display: block; }
 
-    /* ─── RESPONSIVE ──────────────────────────────────────── */
-    @media (max-width: 800px) {
-      .auth-page { grid-template-columns: 1fr; }
-      .auth-left { display: none; }
-      .auth-right { padding: 30px 24px; min-height: 100vh; }
-    }
-    @media (max-width: 420px) {
+    @media (max-width: 480px) {
       .f2g { grid-template-columns: 1fr; }
-      .auth-right { padding: 24px 16px; }
+      .form-panel { padding: 28px 20px; }
     }
   </style>
+</head>
 <body>
 
-<div class="auth-page">
-
-  <div class="auth-left">
-    <div class="al-content">
-      <div class="auth-logo" onclick="window.location='/'"><span>DealKart</span></div>
-      <p style="font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.6">India's trusted marketplace for pre-loved goods. Buy and sell directly with verified campus users.</p>
-
-      <div class="static-feature-card">
-        <h3>✦ Platform Features</h3>
-
-        <div class="static-feat-row">
-          <div class="s-ico">🛡️</div>
-          <div>
-            <div class="s-t">Verified Sellers</div>
-            <div class="s-d">Campus authenticated user profiles</div>
-          </div>
-        </div>
-
-        <div class="static-feat-row">
-          <div class="s-ico">💬</div>
-          <div>
-            <div class="s-t">In-App Chat &amp; Offers</div>
-            <div class="s-d">Real-time messaging with buyers &amp; sellers</div>
-          </div>
-        </div>
-
-        <div class="static-feat-row">
-          <div class="s-ico">🚀</div>
-          <div>
-            <div class="s-t">100% Free Listings</div>
-            <div class="s-d">List products in less than 2 minutes</div>
-          </div>
-        </div>
-
-        <div class="static-feat-row">
-          <div class="s-ico">❤️</div>
-          <div>
-            <div class="s-t">Personal Wishlist</div>
-            <div class="s-d">Save items for quick access anytime</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="auth-right">
-    <div class="form-panel">
-      <a class="back-link" href="/">← Back to DealKart</a>
-
-      <div class="auth-tabs">
-        <div class="auth-tab on" id="tab-login" onclick="switchTab('login')">Login</div>
-        <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
-      </div>
-
-      <div class="form-content on" id="fc-login">
-        <h1>Welcome back 👋</h1>
-        <p>Sign in to continue buying and selling on DealKart.</p>
-        <div class="err-b" id="l-err"></div>
-        <div class="fg">
-          <label>Email Address</label>
-          <input type="email" class="fi" id="l-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()">
-        </div>
-        <div class="fg">
-          <label>Password</label>
-          <input type="password" class="fi" id="l-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()">
-        </div>
-        <button class="auth-btn" id="l-btn" onclick="doLogin()">Login to DealKart →</button>
-        <div class="form-switch">
-          New here? <a onclick="switchTab('signup')">Create an account</a>
-        </div>
-      </div>
-
-      <div class="form-content" id="fc-signup">
-        <h1>Join DealKart 🎉</h1>
-        <p>Create your free account and start buying or selling today.</p>
-        <div class="err-b" id="s-err"></div>
-        <div class="f2g">
-          <div class="fg"><label>Full Name *</label><input type="text" class="fi" id="s-name" placeholder="Rahul Kumar"></div>
-          <div class="fg"><label>Phone *</label><input type="tel" class="fi" id="s-phone" placeholder="9876543210"></div>
-        </div>
-        <div class="fg"><label>Email Address *</label><input type="email" class="fi" id="s-email" placeholder="you@example.com"></div>
-        <div class="fg"><label>Password *</label><input type="password" class="fi" id="s-pass" placeholder="Min 6 characters"></div>
-        <div class="f2g">
-          <div class="fg"><label>City</label><input type="text" class="fi" id="s-city" placeholder="Mumbai"></div>
-          <div class="fg">
-            <label>I want to</label>
-            <select class="fi" id="s-role">
-              <option value="both">Buy &amp; Sell</option>
-              <option value="buyer">Buy Only</option>
-              <option value="seller">Sell Only</option>
-            </select>
-          </div>
-        </div>
-        <button class="auth-btn" id="s-btn" onclick="doSignup()">Create My Account →</button>
-        <div class="form-switch">
-          Already have an account? <a onclick="switchTab('login')">Login</a>
-        </div>
-      </div>
-
-      <div class="success-screen" id="success-screen">
         <div class="suc-icon">🎉</div>
         <h2 id="suc-title">Welcome to DealKart!</h2>
         <p id="suc-msg">You're all set. Redirecting you to the marketplace…</p>
