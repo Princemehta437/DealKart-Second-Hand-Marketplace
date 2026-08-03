@@ -612,6 +612,43 @@
       .hero { padding: 36px 0 50px; }
       .hero-h1 { font-size: 30px; }
     }
+    .btn-buy-now {
+      display: block; width: 100%; padding: 15px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #fff; font-weight: 700; font-size: 1.05rem;
+      border: none; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(249,115,22,0.4);
+      letter-spacing: 0.01em;
+    }
+    .btn-buy-now:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(249,115,22,0.55); }
+    /* ── MODALS ─────────────────────────────────── */
+    .dk-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .dk-modal-overlay.open { display: flex; }
+    .dk-modal {
+      background: #12122a; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 28px 24px;
+      width: 90%; max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+      animation: modalIn .25s ease;
+    }
+    @keyframes modalIn { from { transform: scale(.92) translateY(16px); opacity:0; } to { transform: scale(1) translateY(0); opacity:1; } }
+    .dk-modal h3 { font-size: 1.15rem; margin-bottom: 4px; }
+    .dk-modal .modal-sub { font-size: .85rem; color: rgba(241,245,249,0.55); margin-bottom: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal-price-row { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+    .modal-price-row div { display: flex; justify-content: space-between; font-size: .9rem; margin-bottom: 6px; }
+    .modal-price-row div:last-child { font-size: 1.05rem; font-weight: 700; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; margin: 0; color: #a78bfa; }
+    .modal-escrow-note { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px; padding: 10px 14px; font-size: .82rem; color: #6ee7b7; margin-bottom: 16px; line-height: 1.5; }
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+    .modal-close-row { text-align: center; margin-top: 10px; }
+    .modal-close-row button { font-size: .82rem; color: rgba(241,245,249,0.4); cursor: pointer; border: none; background: none; }
+    .modal-input { width: 100%; padding: 11px 14px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #f1f5f9; font-size: .95rem; margin-bottom: 10px; font-family: inherit; }
+    .modal-input:focus { outline: none; border-color: rgba(124,58,237,0.5); }
   </style>
 </head>
 <body>
@@ -1595,6 +1632,7 @@ function buildPager(cid, cur, tot, cb) {
 
 // ── ITEM DETAIL ───────────────────────────────────────────────────────
 let curItemId = null;
+let _curItem = null;
 
 async function openItem(id) {
   curItemId = id; goto('item');
@@ -1606,6 +1644,7 @@ async function openItem(id) {
 }
 
 function renderDetail(item) {
+  _curItem = item;
   const id = String(item.id||item._id);
   const images = (item.images&&item.images.length) ? item.images : [];
   const saved  = wl.includes(id);
@@ -1637,7 +1676,15 @@ function renderDetail(item) {
       ?`<div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);border-radius:12px;padding:12px;font-size:13px;color:#fdba74;margin-bottom:12px;">
          Your listing · <button onclick="deleteItem('${id}')" style="color:var(--danger);font-weight:600;cursor:pointer;font-size:13px;border:none;background:none">Delete</button>
         </div>`
-      :`<button class="btn-msg" onclick="contactSeller('${id}')">💬 Message Seller</button>`
+      :`<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:4px">
+          <button class="btn-buy-now" onclick="buyNow('${id}')">
+            ⚡ Buy Now — ${rupee(item.price)}
+          </button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn-msg" style="margin:0" onclick="contactSeller('${id}')">💬 Message</button>
+            <button class="btn-msg" style="margin:0;background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.4)" onclick="makeOffer('${id}','${esc(item.title)}',${item.price})">💰 Offer</button>
+          </div>
+        </div>`
     }
     <button class="btn-wl-det${saved?' saved':''}" id="d-wl-btn" onclick="toggleWL(event,'${id}')">
       ${saved?'❤️ Wishlisted':'🤍 Add to Wishlist'}
@@ -1694,6 +1741,82 @@ async function deleteItem(id) {
   if (!confirm('Delete this listing? Cannot be undone.')) return;
   try { await req('/listings/'+id,{method:'DELETE'}); toast('Listing deleted','ok'); goto('profile'); }
   catch(e) { toast(e.message,'err'); }
+}
+
+// ── BUY NOW MODAL ─────────────────────────────────────────────────────
+let _buyItemId = null;
+function buyNow(id) {
+  if (!me) { window.location.href='/auth.html'; return; }
+  _buyItemId = id;
+  const item = _curItem;
+  if (!item) return;
+  const total = Number(item.price) + 150;
+  const m = $('buy-modal');
+  $('buy-modal-title').textContent = item.title;
+  $('buy-modal-item-price').textContent = rupee(item.price);
+  $('buy-modal-total').textContent = rupee(total);
+  m.classList.add('open');
+}
+function closeBuyModal() { $('buy-modal').classList.remove('open'); }
+
+async function confirmDemoBuy() {
+  const btn = $('demo-buy-btn');
+  btn.disabled = true; btn.textContent = 'Processing…';
+  try {
+    await req('/payments/demo-checkout', {method:'POST', body:{listingId:_buyItemId}});
+    closeBuyModal();
+    toast('🎉 Purchase complete! Payment held in escrow.','ok');
+    goto('profile');
+  } catch(e) {
+    btn.disabled = false; btn.textContent = '⚡ Instant Demo Purchase';
+    toast(e.message||'Could not complete purchase','err');
+  }
+}
+
+async function confirmStripeBuy() {
+  const btn = $('stripe-buy-btn');
+  btn.disabled = true; btn.textContent = 'Redirecting…';
+  try {
+    const {checkoutUrl} = await req('/payments/checkout',{method:'POST',body:{listingId:_buyItemId}});
+    window.location.href = checkoutUrl;
+  } catch(e) {
+    btn.disabled = false; btn.textContent = '💳 Pay with Stripe';
+    toast(e.message||'Could not start Stripe. Try Demo Purchase!','err');
+  }
+}
+
+// ── MAKE OFFER MODAL ──────────────────────────────────────────────────
+let _offerItemId = null;
+function makeOffer(id, title, askPrice) {
+  if (!me) { window.location.href='/auth.html'; return; }
+  _offerItemId = id;
+  const m = $('offer-modal');
+  $('offer-modal-title').textContent = title;
+  $('offer-modal-ask').textContent = rupee(askPrice);
+  $('offer-amt').value = '';
+  $('offer-msg').value = '';
+  m.classList.add('open');
+}
+function closeOfferModal() { $('offer-modal').classList.remove('open'); }
+
+async function submitOffer() {
+  const amount = Number($('offer-amt').value);
+  const message = $('offer-msg').value.trim();
+  if (!amount || amount <= 0) { toast('Enter a valid offer amount','err'); return; }
+  const btn = $('offer-submit-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const {conversation} = await req('/conversations',{method:'POST',body:{listingId:_offerItemId, message}});
+    const convId = conversation.id || conversation._id;
+    await req('/conversations/'+convId+'/offers',{method:'POST',body:{amount}});
+    closeOfferModal();
+    toast('💰 Offer sent!','ok');
+    goto('messages');
+    setTimeout(()=>openConv(convId),350);
+  } catch(e) {
+    btn.disabled = false; btn.textContent = 'Send Offer';
+    toast(e.message||'Could not send offer','err');
+  }
 }
 
 // ── WISHLIST ──────────────────────────────────────────────────────────
@@ -1894,5 +2017,40 @@ function emptyH(ic,t,s){return `<div class="empty"><div class="ei">${ic}</div><h
 checkAuth();
 loadHome();
 </script>
+
+<!-- BUY NOW MODAL -->
+<div class="dk-modal-overlay" id="buy-modal">
+  <div class="dk-modal">
+    <h3>🛒 Order Summary</h3>
+    <div class="modal-sub" id="buy-modal-title"></div>
+    <div class="modal-price-row">
+      <div><span>Item Price</span><span id="buy-modal-item-price"></span></div>
+      <div><span style="color:rgba(241,245,249,0.5)">Shipping &amp; Handling</span><span style="color:rgba(241,245,249,0.5)">₹150</span></div>
+      <div><span>Total</span><span id="buy-modal-total"></span></div>
+    </div>
+    <div class="modal-escrow-note">🔒 <strong>DealKart Escrow:</strong> Funds are locked safely until you confirm receipt of the item.</div>
+    <div class="modal-actions">
+      <button id="demo-buy-btn" class="btn-buy-now" onclick="confirmDemoBuy()">⚡ Instant Demo Purchase</button>
+      <button id="stripe-buy-btn" class="btn-msg" onclick="confirmStripeBuy()" style="margin:0">💳 Pay with Stripe</button>
+    </div>
+    <div class="modal-close-row"><button onclick="closeBuyModal()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- MAKE OFFER MODAL -->
+<div class="dk-modal-overlay" id="offer-modal">
+  <div class="dk-modal">
+    <h3>💰 Make an Offer</h3>
+    <div class="modal-sub" id="offer-modal-title"></div>
+    <div style="font-size:.85rem;color:rgba(241,245,249,0.55);margin-bottom:12px">Asking price: <strong id="offer-modal-ask" style="color:#f1f5f9"></strong></div>
+    <input class="modal-input" id="offer-amt" type="number" placeholder="Your offer amount (₹)" min="1">
+    <input class="modal-input" id="offer-msg" type="text" placeholder="Message to seller (optional)">
+    <div class="modal-actions">
+      <button id="offer-submit-btn" class="btn-buy-now" onclick="submitOffer()">Send Offer</button>
+    </div>
+    <div class="modal-close-row"><button onclick="closeOfferModal()">Cancel</button></div>
+  </div>
+</div>
+
 </body>
 </html>
