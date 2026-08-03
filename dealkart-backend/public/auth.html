@@ -165,17 +165,86 @@
 </head>
 <body>
 
-        <div class="suc-icon">🎉</div>
-        <h2 id="suc-title">Welcome to DealKart!</h2>
-        <p id="suc-msg">You're all set. Redirecting you to the marketplace…</p>
-        <div style="font-size:13px;color:rgba(124,58,237,0.8)">⏳ Redirecting in <span id="suc-count">3</span>s…</div>
-      </div>
+<div class="auth-container">
 
-    </div>
+  <div class="auth-header" onclick="window.location='/'">
+    <div class="auth-logo">Deal<span>Kart</span></div>
+    <p class="auth-sub">India's trusted marketplace for pre-loved goods. Buy and sell with confidence.</p>
   </div>
+
+  <div class="form-panel">
+    <a class="back-link" href="/">← Back to DealKart</a>
+
+    <div class="auth-tabs">
+      <div class="auth-tab on" id="tab-login" onclick="switchTab('login')">Login</div>
+      <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
+    </div>
+
+    <div class="form-content on" id="fc-login">
+      <h1>Welcome back 👋</h1>
+      <p>Sign in to continue buying and selling on DealKart.</p>
+      <div class="err-b" id="l-err"></div>
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" class="fi" id="l-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" class="fi" id="l-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="auth-btn" id="l-btn" onclick="doLogin()">Login to DealKart →</button>
+      <div class="form-switch">
+        New here? <a onclick="switchTab('signup')">Create an account</a>
+      </div>
+    </div>
+
+    <div class="form-content" id="fc-signup">
+      <h1>Join DealKart 🎉</h1>
+      <p>Create your free account and start buying or selling today.</p>
+      <div class="err-b" id="s-err"></div>
+      <div class="f2g">
+        <div class="fg"><label>Full Name *</label><input type="text" class="fi" id="s-name" placeholder="Rahul Kumar"></div>
+        <div class="fg"><label>Phone *</label><input type="tel" class="fi" id="s-phone" placeholder="9876543210"></div>
+      </div>
+      <div class="fg"><label>Email Address *</label><input type="email" class="fi" id="s-email" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password *</label><input type="password" class="fi" id="s-pass" placeholder="Min 6 characters"></div>
+      <div class="f2g">
+        <div class="fg"><label>City</label><input type="text" class="fi" id="s-city" placeholder="Mumbai"></div>
+        <div class="fg">
+          <label>I want to</label>
+          <select class="fi" id="s-role">
+            <option value="both">Buy &amp; Sell</option>
+            <option value="buyer">Buy Only</option>
+            <option value="seller">Sell Only</option>
+          </select>
+        </div>
+      </div>
+      <button class="auth-btn" id="s-btn" onclick="doSignup()">Create My Account →</button>
+      <div class="form-switch">
+        Already have an account? <a onclick="switchTab('login')">Login</a>
+      </div>
+    </div>
+
+    <div class="success-screen" id="success-screen">
+      <div class="suc-icon">🎉</div>
+      <h2 id="suc-title">Welcome to DealKart!</h2>
+      <p id="suc-msg">You're all set. Redirecting you to the marketplace…</p>
+      <div style="font-size:13px;color:rgba(59,130,246,0.8)">⏳ Redirecting in <span id="suc-count">3</span>s…</div>
+    </div>
+
+  </div>
+
+  <div class="auth-features-bar">
+    <div class="af-item"><i class="fa-solid fa-shield-halved"></i> Verified Sellers</div>
+    <div class="af-item"><i class="fa-solid fa-comments"></i> In-App Chat</div>
+    <div class="af-item"><i class="fa-solid fa-rocket"></i> Free Listings</div>
+    <div class="af-item"><i class="fa-solid fa-heart"></i> Personal Wishlist</div>
+  </div>
+
 </div>
 
-<script>const API = '/api';
+<script>
+const API = '/api';
 const $ = id => document.getElementById(id);
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -259,8 +328,6 @@ async function doSignup() {
   } catch(e) { showErr('s-err', e.message); }
   finally { btn.disabled = false; btn.textContent = 'Create My Account →'; }
 }
-
 </script>
 </body>
 </html>
-
