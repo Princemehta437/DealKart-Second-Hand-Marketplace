@@ -55,6 +55,85 @@
       --shadow-lg:   0 8px 48px rgba(0,0,0,0.6);
     }
 
+    /* ─── LIGHT MODE THEME ───────────────────────────────── */
+    [data-theme='light'] {
+      --bg:       #f0f2f8;
+      --bg2:      #e4e8f5;
+      --surface:  rgba(255,255,255,0.7);
+      --surface2: rgba(255,255,255,0.9);
+      --border:   rgba(0,0,0,0.08);
+      --border2:  rgba(0,0,0,0.14);
+      --text:     #0f0f1a;
+      --muted:    rgba(15,15,26,0.5);
+      --shadow:   0 4px 24px rgba(0,0,0,0.1);
+      --shadow-lg:0 8px 48px rgba(0,0,0,0.15);
+    }
+    [data-theme='light'] body {
+      background: radial-gradient(circle at 50% 0%, #dde3ff 0%, #f0f2f8 70%);
+    }
+    [data-theme='light'] .navbar { background: rgba(240,242,248,0.88); border-bottom-color: rgba(0,0,0,0.08); }
+    [data-theme='light'] .cat-bar { background: rgba(240,242,248,0.95); border-bottom-color: rgba(0,0,0,0.07); }
+    [data-theme='light'] .nav-search-wrap { background: rgba(255,255,255,0.85); border-color: rgba(0,0,0,0.1); }
+    [data-theme='light'] .nav-search-wrap input { color: #0f0f1a; }
+    [data-theme='light'] .nav-search-wrap input::placeholder { color: rgba(15,15,26,0.4); }
+    [data-theme='light'] .pcard { background: rgba(255,255,255,0.88); border-color: rgba(0,0,0,0.07); color: #0f0f1a; }
+    [data-theme='light'] .glass, [data-theme='light'] .glass2 { background: rgba(255,255,255,0.82); border-color: rgba(0,0,0,0.08); }
+    [data-theme='light'] .cat-btn { color: #0f0f1a; background: rgba(255,255,255,0.6); }
+    [data-theme='light'] .cat-btn.active { background: rgba(124,58,237,0.12); color: #7c3aed; }
+    [data-theme='light'] .p-price { color: #7c3aed; }
+    [data-theme='light'] .p-title { color: #0f0f1a; }
+    [data-theme='light'] .p-loc, [data-theme='light'] .p-cond { color: rgba(15,15,26,0.55); }
+    [data-theme='light'] .u-dd { background: #fff; border-color: rgba(0,0,0,0.1); }
+    [data-theme='light'] .u-dd-item { color: #0f0f1a; }
+    [data-theme='light'] .u-dd-item:hover { background: rgba(124,58,237,0.08); }
+    [data-theme='light'] .search-drop { background: #fff; border-color: rgba(0,0,0,0.1); color: #0f0f1a; }
+    [data-theme='light'] .sd-item:hover { background: #f5f5ff; }
+    [data-theme='light'] .dk-modal { background: #fff; border-color: rgba(0,0,0,0.1); color: #0f0f1a; }
+    [data-theme='light'] .modal-price-row { background: rgba(0,0,0,0.04); }
+    [data-theme='light'] .modal-input { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.12); color: #0f0f1a; }
+    [data-theme='light'] .toast { background: #1e1e3a; color: #f1f5f9; }
+    [data-theme='light'] .footer { background: #1a1a3a; }
+    [data-theme='light'] .prof-card { background: rgba(255,255,255,0.85); border-color: rgba(0,0,0,0.08); }
+    [data-theme='light'] .msg-in { background: rgba(0,0,0,0.07); color: #0f0f1a; }
+    [data-theme='light'] .btn-login { color: #0f0f1a; border-color: rgba(0,0,0,0.2); }
+    [data-theme='light'] .nav-icon-btn { color: #0f0f1a; }
+    [data-theme='light'] .hero-h1, [data-theme='light'] .hero-sub { color: #0f0f1a; }
+    [data-theme='light'] .hero-stat-val { color: #7c3aed; }
+    [data-theme='light'] .hero-stat-label { color: rgba(15,15,26,0.55); }
+    [data-theme='light'] .section-title { color: #0f0f1a; }
+    [data-theme='light'] .d-title-det, [data-theme='light'] .d-price { color: #0f0f1a; }
+    [data-theme='light'] .d-orig { color: rgba(15,15,26,0.4); }
+
+    /* ─── SMOOTH THEME TRANSITION ────────────────────────── */
+    body, .navbar, .pcard, .cat-bar, .glass, .glass2, .u-dd, .nav-search-wrap, .dk-modal {
+      transition: background 0.35s ease, color 0.25s ease, border-color 0.35s ease;
+    }
+
+    /* ─── THEME TOGGLE BUTTON ────────────────────────────── */
+    .theme-toggle {
+      width: 46px; height: 26px;
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 100px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .theme-toggle::before { content: '🌙'; position: absolute; left: 5px; top: 50%; transform: translateY(-50%); font-size: 11px; }
+    .theme-toggle::after  { content: '☀️'; position: absolute; right: 3px; top: 50%; transform: translateY(-50%); font-size: 11px; }
+    .theme-toggle-knob {
+      width: 20px; height: 20px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      border-radius: 50%;
+      position: absolute;
+      top: 2px; left: 2px;
+      transition: transform 0.35s cubic-bezier(.4,0,.2,1), background 0.35s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    [data-theme='light'] .theme-toggle { background: rgba(0,0,0,0.07); border-color: rgba(0,0,0,0.12); }
+    [data-theme='light'] .theme-toggle-knob { transform: translateX(20px); background: linear-gradient(135deg, #f97316, #f59e0b); }
+
     /* ─── SIMPLE STATIC BACKGROUND ─────────────────────── */
     body {
       background: radial-gradient(circle at 50% 0%, #1a103c 0%, #05050f 70%);
@@ -668,6 +747,10 @@
   </div>
 
   <div class="nav-right">
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle light/dark mode" aria-label="Toggle theme">
+      <span class="theme-toggle-knob"></span>
+    </button>
     <!-- Nav icon group: Wishlist + Messages -->
     <div class="nav-icon-group">
       <!-- Wishlist -->
@@ -1223,6 +1306,21 @@ function toast(msg, type = 'def') {
 }
 function showErr(id, m) { const e=$(id); e.textContent=m; e.classList.add('show'); }
 function hideErr(id) { const e=$(id); if(e) e.classList.remove('show'); }
+
+// ── THEME TOGGLE ──────────────────────────────────────────────────────
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('dk_theme', theme);
+}
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'light' ? 'dark' : 'light');
+}
+// Apply saved theme immediately (prevents flash)
+(function() {
+  const saved = localStorage.getItem('dk_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
 
 // ── API ───────────────────────────────────────────────────────────────
 async function req(path, opts = {}) {
