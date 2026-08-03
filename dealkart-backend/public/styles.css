@@ -40,6 +40,11 @@ h1,h2,h3,h4,h5 { font-family: 'Inter', -apple-system, sans-serif; font-weight: 7
 a { text-decoration: none; color: var(--primary); }
 img { max-width: 100%; }
 button { cursor: pointer; font-family: inherit; }
+select option {
+  background-color: var(--bg2);
+  color: var(--text);
+  padding: 8px;
+}
 
 .container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
 
