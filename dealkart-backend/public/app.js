@@ -423,7 +423,7 @@ function renderItemDetail(item) {
   const savings = original ? Math.round((1 - item.price / original) * 100) : 0;
   const images = (item.images && item.images.length) ? item.images : [];
   const user = dealkartAuth.getCurrentUser();
-  const isOwner = user && item.seller && user.id === item.seller.id;
+  const isOwner = user && item.seller && String(user.id) === String(item.seller.id);
 
   const html = `
     <div class="detail-gallery">
