@@ -1,6 +1,3 @@
-// ===========================================
-// Dispute Model — MongoDB / Mongoose
-// ===========================================
 const mongoose = require('mongoose');
 
 const disputeSchema = new mongoose.Schema({
@@ -15,3 +12,4 @@ const disputeSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 module.exports = mongoose.model('Dispute', disputeSchema);
+

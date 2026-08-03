@@ -1,6 +1,3 @@
-// ===========================================
-// Listing Model — MongoDB / Mongoose
-// ===========================================
 const mongoose = require('mongoose');
 
 const listingSchema = new mongoose.Schema({
@@ -18,15 +15,15 @@ const listingSchema = new mongoose.Schema({
   location:      { type: String, required: true },
   pickupMethod:  { type: String, default: 'Delivery + Local Pickup' },
   co2Estimate:   { type: Number, default: 20 },
-  images:        [{ type: String }],   // array of URL strings
+  images:        [{ type: String }],
   status:        { type: String, enum: ['active', 'sold', 'paused', 'deleted'], default: 'active' },
   views:         { type: Number, default: 0 }
 }, { timestamps: true });
 
-// Text index for full-text search
 listingSchema.index({ title: 'text', description: 'text', brand: 'text', category: 'text' });
 listingSchema.index({ category: 1 });
 listingSchema.index({ status: 1 });
 listingSchema.index({ price: 1 });
 
 module.exports = mongoose.model('Listing', listingSchema);
+

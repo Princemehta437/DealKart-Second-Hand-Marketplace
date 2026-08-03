@@ -1,16 +1,6 @@
-/* ===========================================
-   DEALKART - APP-EXTRA.JS (API-driven)
-   Handles: messaging/offers, profile,
-   wishlist & alerts, analytics dashboard,
-   dispute resolution.
-   =========================================== */
-
 let activeConv = null;
 let conversationsCache = [];
 
-// ===========================================
-// MESSAGES
-// ===========================================
 async function initMessages() {
   const list = document.getElementById('conv-list');
   list.innerHTML = `<div style="padding:1rem;text-align:center;color:var(--text3);font-size:0.85rem">Loading conversations...</div>`;
@@ -186,9 +176,6 @@ function searchConvs(q) {
   renderConversations(filtered);
 }
 
-// ===========================================
-// PROFILE
-// ===========================================
 async function initProfile() {
   applyCurrentUser();
   await Promise.all([
@@ -211,7 +198,6 @@ function applyCurrentUser() {
   if (profName) profName.textContent = user.name;
   if (settingsName) settingsName.value = user.name;
 
-  // Verified badge
   const badgeWrap = document.querySelector('.seller-badges');
   if (badgeWrap) {
     badgeWrap.innerHTML = user.verified
@@ -224,7 +210,6 @@ function applyCurrentUser() {
     memberSince.textContent = 'Member since ' + new Date(user.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long' });
   }
 
-  // Settings fields
   const emailField = document.querySelector('#ptab-settings input[type=email]');
   const cityField = document.querySelectorAll('#ptab-settings input[type=text]')[1];
   const bioField = document.querySelector('#ptab-settings textarea');
@@ -379,7 +364,6 @@ function switchProfileTab(tab, el) {
   document.getElementById('ptab-' + tab).classList.add('active');
 }
 
-// Settings save
 async function saveSettings() {
   const name = document.getElementById('settings-name').value.trim();
   const city = document.querySelectorAll('#ptab-settings input[type=text]')[1]?.value.trim();
@@ -395,9 +379,6 @@ async function saveSettings() {
   }
 }
 
-// ===========================================
-// WISHLIST
-// ===========================================
 async function initWishlist() {
   await loadWishlistIds();
   const grid = document.getElementById('wishlist-grid');
@@ -446,9 +427,6 @@ async function removeAlert(id) {
   }
 }
 
-// ===========================================
-// DASHBOARD (Analytics)
-// ===========================================
 let currentPeriod = '7d';
 
 async function initDashboard() {
@@ -538,9 +516,6 @@ function renderDashTables(stats) {
   `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text3)">No transactions yet</td></tr>`;
 }
 
-// ===========================================
-// DISPUTES
-// ===========================================
 let disputeTxId = null;
 
 function openDisputeForTx(txId) {
@@ -581,20 +556,17 @@ async function submitDispute() {
   }
 }
 
-// ===========================================
-// ADMIN PANEL
-// ===========================================
 let _adminUsersPage    = 1;
 let _adminListingsPage = 1;
 let _adminMessagesPage = 1;
 let _adminInitialized  = false;
 
 async function initAdmin() {
-  // Always reload stats on each visit
+
   await loadAdminStats();
   if (!_adminInitialized) {
     _adminInitialized = true;
-    // Auto-load users tab data
+
     loadAdminUsers(1);
   }
 }
@@ -768,3 +740,4 @@ function renderAdminPagination(containerId, page, totalPages, fnName) {
     <span>Page ${page} of ${totalPages}</span>
     <button onclick="${fnName}(${page + 1})" ${page >= totalPages ? 'disabled' : ''}>Next →</button>`;
 }
+

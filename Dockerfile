@@ -5,3 +5,4 @@ RUN npm install
 COPY dealkart-backend/ ./
 EXPOSE 4000
 CMD ["npm", "start"]
+

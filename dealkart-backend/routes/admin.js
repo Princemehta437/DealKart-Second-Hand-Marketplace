@@ -1,13 +1,3 @@
-// ===========================================
-// Admin Routes — Teacher Demo Dashboard
-// No auth restriction (for demo purposes).
-// In production: add isAdmin middleware!
-//
-// GET /api/admin/stats     — collection counts
-// GET /api/admin/users     — all users
-// GET /api/admin/listings  — all listings
-// GET /api/admin/messages  — all messages
-// ===========================================
 const express      = require('express');
 const User         = require('../models/User');
 const Listing      = require('../models/Listing');
@@ -20,8 +10,6 @@ const Alert        = require('../models/Alert');
 
 const router = express.Router();
 
-// ── GET /api/admin/stats ───────────────────
-// Returns live counts from all MongoDB collections
 router.get('/stats', async (req, res) => {
   try {
     const [
@@ -54,7 +42,6 @@ router.get('/stats', async (req, res) => {
   }
 });
 
-// ── GET /api/admin/users ───────────────────
 router.get('/users', async (req, res) => {
   try {
     const page  = Math.max(Number(req.query.page)  || 1, 1);
@@ -92,7 +79,6 @@ router.get('/users', async (req, res) => {
   }
 });
 
-// ── GET /api/admin/listings ────────────────
 router.get('/listings', async (req, res) => {
   try {
     const page  = Math.max(Number(req.query.page)  || 1, 1);
@@ -133,7 +119,6 @@ router.get('/listings', async (req, res) => {
   }
 });
 
-// ── GET /api/admin/messages ────────────────
 router.get('/messages', async (req, res) => {
   try {
     const page  = Math.max(Number(req.query.page)  || 1, 1);
@@ -176,7 +161,6 @@ router.get('/messages', async (req, res) => {
   }
 });
 
-// ── GET /api/admin/transactions ────────────
 router.get('/transactions', async (req, res) => {
   try {
     const txs = await Transaction.find()
@@ -204,3 +188,4 @@ router.get('/transactions', async (req, res) => {
 });
 
 module.exports = router;
+

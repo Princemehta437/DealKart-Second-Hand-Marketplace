@@ -1,6 +1,3 @@
-/* ===========================
-   REMARKET - GLOBAL STYLES
-   =========================== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -44,9 +41,6 @@ button { cursor: pointer; font-family: inherit; }
 
 .container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
 
-/* ===========================
-   PAGE SYSTEM
-   =========================== */
 .page { display: none; min-height: 100vh; }
 .page.active { display: block; animation: fadeInUp 0.4s ease; }
 
@@ -55,9 +49,6 @@ button { cursor: pointer; font-family: inherit; }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ===========================
-   NAVBAR
-   =========================== */
 .navbar {
   position: sticky;
   top: 0;
@@ -306,7 +297,6 @@ button { cursor: pointer; font-family: inherit; }
   50% { box-shadow: 0 0 0 4px rgba(16,185,129,0); }
 }
 
-/* ── User dropdown menu ── */
 .avatar-wrap {
   position: relative;
   flex-shrink: 0;
@@ -413,9 +403,6 @@ button { cursor: pointer; font-family: inherit; }
 .mobile-menu a { padding: 0.6rem 1rem; color: var(--text); border-radius: 8px; font-weight: 500; }
 .mobile-menu a:hover { background: var(--surface); color: var(--primary); }
 
-/* ===========================
-   HERO
-   =========================== */
 .hero {
   position: relative;
   min-height: 85vh;
@@ -565,7 +552,6 @@ button { cursor: pointer; font-family: inherit; }
 .hstat span { font-size: 0.8rem; color: var(--text3); }
 .hstat-div { width: 1px; height: 40px; background: var(--border); }
 
-/* 3D Card */
 .hero-3d {
   position: absolute;
   right: 5%;
@@ -631,9 +617,6 @@ button { cursor: pointer; font-family: inherit; }
   border: 1px solid rgba(16,185,129,0.2);
 }
 
-/* ===========================
-   SECTIONS
-   =========================== */
 .section { padding: 5rem 0; }
 .section-header {
   display: flex;
@@ -646,9 +629,6 @@ button { cursor: pointer; font-family: inherit; }
 .section-header p { color: var(--text2); }
 .see-all { color: var(--primary); font-weight: 600; font-size: 0.9rem; }
 
-/* ===========================
-   CATEGORIES GRID
-   =========================== */
 .categories-section { background: #fff; }
 .categories-grid {
   display: grid;
@@ -683,9 +663,6 @@ button { cursor: pointer; font-family: inherit; }
 .cat-card span { font-weight: 600; font-size: 0.85rem; color: var(--text); }
 .cat-card small { font-size: 0.75rem; color: var(--text3); }
 
-/* ===========================
-   ITEMS GRID
-   =========================== */
 .items-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -813,7 +790,6 @@ button { cursor: pointer; font-family: inherit; }
 }
 .item-age { font-size: 0.75rem; color: var(--text3); }
 
-/* List view card */
 .items-grid.list-view .item-card {
   display: flex;
   flex-direction: row;
@@ -831,9 +807,6 @@ button { cursor: pointer; font-family: inherit; }
   justify-content: space-between;
 }
 
-/* ===========================
-   HOW IT WORKS
-   =========================== */
 .how-section { background: #fff; }
 .steps-grid {
   display: flex;
@@ -864,9 +837,6 @@ button { cursor: pointer; font-family: inherit; }
   margin-top: -2rem;
 }
 
-/* ===========================
-   CARBON SECTION
-   =========================== */
 .carbon-section {
   background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
   color: #fff;
@@ -919,9 +889,6 @@ button { cursor: pointer; font-family: inherit; }
   font-size: 1.3rem;
 }
 
-/* ===========================
-   TICKER
-   =========================== */
 .ticker-section {
   background: var(--primary);
   color: #fff;
@@ -950,9 +917,6 @@ button { cursor: pointer; font-family: inherit; }
 }
 @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* ===========================
-   BROWSE PAGE
-   =========================== */
 .browse-layout {
   display: flex;
   min-height: 100vh;
@@ -1040,9 +1004,6 @@ button { cursor: pointer; font-family: inherit; }
 .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
 #page-info { font-size: 0.9rem; color: var(--text2); }
 
-/* ===========================
-   ITEM DETAIL
-   =========================== */
 .back-btn {
   display: inline-flex; align-items: center;
   background: none; border: none;
@@ -1180,9 +1141,6 @@ button { cursor: pointer; font-family: inherit; }
 .share-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 16px rgba(79,70,229,0.18); background: rgba(79,70,229,0.04); }
 .share-btn:active { transform: translateY(-1px) scale(1); }
 
-/* ===========================
-   SELL PAGE
-   =========================== */
 .sell-header { text-align: center; padding: 3rem 0 2rem; }
 .sell-header h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
 .sell-header p { color: var(--text2); }
@@ -1298,9 +1256,6 @@ button { cursor: pointer; font-family: inherit; }
 .tips-card ul li::before { content: '✓'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
 .tips-card p { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
 
-/* ===========================
-   MESSAGES PAGE
-   =========================== */
 .messages-layout {
   display: flex;
   height: calc(100vh - 60px);
@@ -1445,9 +1400,6 @@ button { cursor: pointer; font-family: inherit; }
 .send-btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 8px 18px rgba(79,70,229,0.35); }
 .send-btn:active { transform: translateY(0) scale(0.98); }
 
-/* ===========================
-   PROFILE PAGE
-   =========================== */
 .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; padding: 2rem 0; }
 
 .profile-card {
@@ -1495,9 +1447,6 @@ button { cursor: pointer; font-family: inherit; }
 .settings-form { background: #fff; border-radius: var(--radius-lg); padding: 2rem; border: 1px solid var(--border); }
 .settings-form h3 { margin-bottom: 1.5rem; }
 
-/* ===========================
-   DASHBOARD PAGE
-   =========================== */
 .dash-header { display: flex; align-items: center; justify-content: space-between; padding: 2rem 0 1.5rem; }
 .dash-header h1 { font-size: 1.8rem; }
 .dash-period { display: flex; gap: 0.5rem; }
@@ -1538,9 +1487,6 @@ button { cursor: pointer; font-family: inherit; }
 .sp-sold { background: rgba(79,70,229,0.1); color: var(--primary); }
 .sp-pending { background: rgba(245,158,11,0.1); color: #d97706; }
 
-/* ===========================
-   WISHLIST PAGE
-   =========================== */
 .page-header { display: flex; align-items: center; justify-content: space-between; padding: 2rem 0 1.5rem; flex-wrap: wrap; gap: 1rem; }
 .page-header h1 { font-size: 1.8rem; }
 .wishlist-alert-setup { display: flex; gap: 0.75rem; }
@@ -1560,9 +1506,6 @@ button { cursor: pointer; font-family: inherit; }
 .alert-remove { background: none; border: none; color: var(--primary); font-size: 1rem; line-height: 1; cursor: pointer; transition: transform 0.2s ease; }
 .alert-remove:hover { transform: scale(1.3) rotate(90deg); color: var(--danger); }
 
-/* ===========================
-   DISPUTE PAGE
-   =========================== */
 .dispute-layout { display: grid; grid-template-columns: 1fr 480px; gap: 3rem; padding: 3rem 0; align-items: start; }
 .dispute-info h1 { font-size: 2rem; margin-bottom: 1rem; }
 .dispute-info p { color: var(--text2); margin-bottom: 2rem; font-size: 1.05rem; }
@@ -1584,9 +1527,6 @@ button { cursor: pointer; font-family: inherit; }
 }
 .upload-small:hover { border-color: var(--primary); color: var(--primary); }
 
-/* ===========================
-   FOOTER
-   =========================== */
 .footer { background: #0f172a; color: #94a3b8; padding: 4rem 0 2rem; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
 .footer-brand .logo { color: #fff; margin-bottom: 1rem; }
@@ -1602,9 +1542,6 @@ button { cursor: pointer; font-family: inherit; }
 .footer-badges { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .fbadge { font-size: 0.78rem; background: rgba(255,255,255,0.05); padding: 0.3rem 0.75rem; border-radius: 100px; color: #64748b; }
 
-/* ===========================
-   MODALS
-   =========================== */
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.6);
   z-index: 2000; display: flex; align-items: center; justify-content: center;
@@ -1629,9 +1566,6 @@ button { cursor: pointer; font-family: inherit; }
 }
 .modal-close:hover { background: linear-gradient(135deg, var(--danger), #f97316); color: #fff; transform: rotate(90deg) scale(1.1); }
 
-/* ===========================
-   TOAST
-   =========================== */
 .toast {
   position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
   background: var(--text); color: #fff;
@@ -1647,9 +1581,6 @@ button { cursor: pointer; font-family: inherit; }
 .toast.success { background: var(--accent); }
 .toast.error { background: var(--danger); }
 
-/* ===========================
-   PAGE LOADER
-   =========================== */
 .page-loader {
   position: fixed; inset: 0; background: var(--bg);
   display: flex; align-items: center; justify-content: center;
@@ -1658,9 +1589,6 @@ button { cursor: pointer; font-family: inherit; }
 .loader-logo { font-size: 3rem; animation: loaderSpin 1s linear infinite; }
 @keyframes loaderSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-/* ===========================
-   UTILITY
-   =========================== */
 .sold-list, .purchases-list { display: flex; flex-direction: column; gap: 1rem; }
 .sold-item, .purchase-item {
   display: flex; align-items: center; gap: 1rem;
@@ -1690,9 +1618,6 @@ button { cursor: pointer; font-family: inherit; }
 .empty-state .es-icon { font-size: 3.5rem; margin-bottom: 1rem; }
 .empty-state h3 { color: var(--text2); margin-bottom: 0.5rem; }
 
-/* ===========================
-   RESPONSIVE
-   =========================== */
 @media (max-width: 1100px) {
   .hero-3d { display: none; }
   .carbon-inner { grid-template-columns: 1fr; }
@@ -1744,7 +1669,6 @@ button { cursor: pointer; font-family: inherit; }
   .hs-inner button { width: 100%; }
 }
 
-/* ── Search Suggestions Dropdown ─────────── */
 .search-suggestions {
   position: absolute;
   top: calc(100% + 4px);
@@ -1776,7 +1700,6 @@ button { cursor: pointer; font-family: inherit; }
 .sug-title { font-size: 0.88rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sug-meta  { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
 
-/* ── Admin Panel ───────────────────────────── */
 .admin-tab-btn {
   padding: 0.5rem 1.1rem;
   border: 1.5px solid var(--border);
@@ -1796,5 +1719,5 @@ button { cursor: pointer; font-family: inherit; }
 .admin-tab { display: none; }
 .admin-tab.active { display: block; }
 
-/* success color var (add to :root if missing) */
 #page-admin .kpi-card { min-width: 140px; }
+

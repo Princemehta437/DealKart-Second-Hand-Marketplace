@@ -1,6 +1,3 @@
-// ===========================================
-// Reviews & Ratings — MongoDB Edition
-// ===========================================
 const express     = require('express');
 const Review      = require('../models/Review');
 const Transaction = require('../models/Transaction');
@@ -8,7 +5,6 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ── POST /api/reviews ──────────────────────
 router.post('/', requireAuth, async (req, res) => {
   try {
     const { transactionId, rating, comment } = req.body;
@@ -24,7 +20,6 @@ router.post('/', requireAuth, async (req, res) => {
     else if (tx.seller.toString() === req.user.id) revieweeId = tx.buyer;
     else return res.status(403).json({ error: 'Not authorized for this transaction.' });
 
-    // Prevent duplicate reviews
     const existing = await Review.findOne({ transaction: transactionId, reviewer: req.user.id });
     if (existing) return res.status(409).json({ error: 'You have already reviewed this transaction.' });
 
@@ -42,7 +37,6 @@ router.post('/', requireAuth, async (req, res) => {
   }
 });
 
-// ── GET /api/reviews/user/:userId ─────────
 router.get('/user/:userId', async (req, res) => {
   try {
     const reviews = await Review.find({ reviewee: req.params.userId })
@@ -76,3 +70,4 @@ router.get('/user/:userId', async (req, res) => {
 });
 
 module.exports = router;
+

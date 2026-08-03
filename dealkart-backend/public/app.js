@@ -1,22 +1,11 @@
-/* ===========================================
-   DEALKART - APP.JS (API-driven core)
-   Handles: navigation, auth state, home,
-   browse/search, item detail, sell flow,
-   and Stripe checkout.
-   See app-extra.js for: messages, profile,
-   wishlist, dashboard, disputes.
-   =========================================== */
-
-// ===== GLOBAL STATE =====
 let currentFilters = {};
 let currentPage = 1;
 let totalPages = 1;
 let currentItem = null;
 let sellStep = 1;
-let uploadedFiles = [];   // File objects for upload
-let uploadedPreviews = []; // data URLs for preview
+let uploadedFiles = [];
+let uploadedPreviews = [];
 
-// ===== AUTH HELPERS =====
 function requireLogin(actionName) {
   if (!dealkartAuth.isLoggedIn()) {
     showToast(`Please sign in to ${actionName}`, 'error');
@@ -30,7 +19,6 @@ function avatarUrl(name, color = '4f46e5') {
   return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}&backgroundColor=${color}`;
 }
 
-// Updates the navbar to reflect logged-in vs logged-out state
 function updateNavbarAuthState() {
   const user = dealkartAuth.getCurrentUser();
   const loginBtn   = document.querySelector('.nav-login-btn');
@@ -40,12 +28,11 @@ function updateNavbarAuthState() {
   const udName     = document.getElementById('ud-name');
   const udEmail    = document.getElementById('ud-email');
 
-  // Mobile menu links
   const mobileSignIn  = document.getElementById('mobile-signin-link');
   const mobileLogout  = document.getElementById('mobile-logout-link');
 
   if (user) {
-    // Logged in — show avatar, hide sign-in button
+
     if (loginBtn)   loginBtn.style.display   = 'none';
     if (avatarWrap) avatarWrap.style.display  = 'block';
     const url = avatarUrl(user.name, user.avatarColor);
@@ -56,7 +43,7 @@ function updateNavbarAuthState() {
     if (mobileSignIn) mobileSignIn.style.display = 'none';
     if (mobileLogout) mobileLogout.style.display = 'block';
   } else {
-    // Logged out — show sign-in button, hide avatar
+
     if (loginBtn)   loginBtn.style.display   = 'flex';
     if (avatarWrap) avatarWrap.style.display  = 'none';
     if (mobileSignIn) mobileSignIn.style.display = 'block';
@@ -64,20 +51,17 @@ function updateNavbarAuthState() {
   }
 }
 
-// Toggle the user dropdown menu
 function toggleUserDropdown() {
   const dropdown = document.getElementById('user-dropdown');
   if (!dropdown) return;
   dropdown.classList.toggle('open');
 }
 
-// Close the dropdown
 function closeUserDropdown() {
   const dropdown = document.getElementById('user-dropdown');
   if (dropdown) dropdown.classList.remove('open');
 }
 
-// Log the user out
 function logoutUser() {
   closeUserDropdown();
   dealkartAuth.logout();
@@ -87,7 +71,6 @@ function logoutUser() {
   showPage('home');
 }
 
-// ===== PAGE ROUTING =====
 function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const page = document.getElementById('page-' + name);
@@ -96,14 +79,13 @@ function showPage(name) {
     window.scrollTo(0, 0);
   }
 
-  // Pages that require login
   const protectedPages = ['sell', 'messages', 'profile', 'wishlist', 'dashboard'];
   if (protectedPages.includes(name) && !requireLogin('access this page')) {
     document.getElementById('page-home').classList.add('active');
     document.querySelectorAll('.page').forEach(p => { if (p.id !== 'page-home') p.classList.remove('active'); });
     return;
   }
-  // Close search suggestions when navigating
+
   const sugBox = document.getElementById('search-suggestions');
   if (sugBox) sugBox.style.display = 'none';
 
@@ -120,7 +102,6 @@ function showPage(name) {
 
 function goBack() { showPage('browse'); }
 
-// ===== HOME =====
 function initHome() {
   animateCounters();
   renderFeatured('all');
@@ -197,7 +178,6 @@ function init3DCard() {
   });
 }
 
-// ===== SHARED RENDER HELPERS =====
 function loadingGrid(n) {
   return Array.from({ length: n }).map(() =>
     `<div class="item-card" style="cursor:default"><div class="item-img" style="background:linear-gradient(90deg,#f1f0fb 25%,#e5e4f0 50%,#f1f0fb 75%);background-size:200% 100%;animation:shimmer 1.4s infinite"></div><div class="item-body"><div style="height:14px;background:#f1f0fb;border-radius:4px;margin-bottom:8px"></div><div style="height:10px;width:60%;background:#f1f0fb;border-radius:4px"></div></div></div>`
@@ -558,7 +538,7 @@ function buyNow(id) {
     <div style="text-align:left">
       <h3 style="font-size:1.25rem;margin-bottom:0.25rem">🛒 Amazon / Flipkart Order Summary</h3>
       <p style="margin-bottom:1rem;color:var(--text2);font-size:0.9rem"><strong>${escapeHtml(item.title)}</strong></p>
-      
+
       <div style="background:var(--surface);border-radius:var(--radius);padding:1rem;margin-bottom:1.25rem">
         <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;font-size:0.9rem"><span>Item Price</span><span>₹${Number(item.price).toLocaleString('en-IN')}</span></div>
         <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;color:var(--text3);font-size:0.88rem"><span>Shipping & Handling</span><span>₹150</span></div>
@@ -924,3 +904,4 @@ window.addEventListener('load', async () => {
     });
   }
 });
+

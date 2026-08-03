@@ -1,9 +1,3 @@
-// ===========================================
-// Conversations & Messages — MongoDB Edition
-// GET /, POST /, GET /:id/messages,
-// POST /:id/messages, POST /:id/offers,
-// PUT /messages/:messageId/offer
-// ===========================================
 const express      = require('express');
 const Conversation = require('../models/Conversation');
 const Message      = require('../models/Message');
@@ -17,7 +11,6 @@ function fmtUser(u) {
   return { id: u._id, name: u.name, avatar_color: u.avatarColor };
 }
 
-// ── GET /api/conversations ─────────────────
 router.get('/', requireAuth, async (req, res) => {
   try {
     const convs = await Conversation.find({
@@ -57,8 +50,6 @@ router.get('/', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/conversations ────────────────
-// body: { listingId, message? }
 router.post('/', requireAuth, async (req, res) => {
   try {
     const { listingId, message } = req.body;
@@ -93,7 +84,6 @@ router.post('/', requireAuth, async (req, res) => {
   }
 });
 
-// ── GET /api/conversations/:id/messages ───
 router.get('/:id/messages', requireAuth, async (req, res) => {
   try {
     const conv = await Conversation.findById(req.params.id)
@@ -108,7 +98,6 @@ router.get('/:id/messages', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'Not authorized to view this conversation.' });
     }
 
-    // Mark incoming messages as read
     await Message.updateMany(
       { conversation: conv._id, sender: { $ne: req.user.id }, read: false },
       { $set: { read: true } }
@@ -142,7 +131,6 @@ router.get('/:id/messages', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/conversations/:id/messages ──
 router.post('/:id/messages', requireAuth, async (req, res) => {
   try {
     const conv = await Conversation.findById(req.params.id);
@@ -179,7 +167,6 @@ router.post('/:id/messages', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/conversations/:id/offers ────
 router.post('/:id/offers', requireAuth, async (req, res) => {
   try {
     const conv = await Conversation.findById(req.params.id);
@@ -210,7 +197,6 @@ router.post('/:id/offers', requireAuth, async (req, res) => {
   }
 });
 
-// ── PUT /api/conversations/messages/:messageId/offer ──
 router.put('/messages/:messageId/offer', requireAuth, async (req, res) => {
   try {
     const msg = await Message.findById(req.params.messageId);
@@ -251,3 +237,4 @@ router.put('/messages/:messageId/offer', requireAuth, async (req, res) => {
 });
 
 module.exports = router;
+

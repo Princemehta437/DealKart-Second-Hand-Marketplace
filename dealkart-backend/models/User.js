@@ -1,6 +1,3 @@
-// ===========================================
-// User Model — MongoDB / Mongoose
-// ===========================================
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
@@ -13,7 +10,7 @@ const userSchema = new mongoose.Schema({
   role:          { type: String, enum: ['buyer', 'seller', 'both', 'admin'], default: 'buyer' },
   verified:      { type: Boolean, default: false },
   avatarColor:   { type: String, default: '4f46e5' },
-  // OTP / reset codes stored inline (simple approach for single-server MVP)
+
   otpCodes: [{
     identifier: String,
     code:       String,
@@ -22,11 +19,10 @@ const userSchema = new mongoose.Schema({
     used:       { type: Boolean, default: false },
     createdAt:  { type: Date, default: Date.now }
   }],
-  // Wishlist — array of Listing refs
+
   wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Listing' }]
 }, { timestamps: true });
 
-// Virtual for public-safe user object
 userSchema.methods.toPublic = function () {
   return {
     id:          this._id,
@@ -43,3 +39,4 @@ userSchema.methods.toPublic = function () {
 };
 
 module.exports = mongoose.model('User', userSchema);
+

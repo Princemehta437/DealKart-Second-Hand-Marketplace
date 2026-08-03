@@ -1,7 +1,3 @@
-// ===========================================
-// Wishlist Routes — MongoDB / Mongoose Edition
-// Uses embedded wishlist array in User model
-// ===========================================
 const express  = require('express');
 const User     = require('../models/User');
 const Listing  = require('../models/Listing');
@@ -33,7 +29,6 @@ function formatListing(l) {
   };
 }
 
-// ── GET /api/wishlist ──────────────────────
 router.get('/', requireAuth, async (req, res) => {
   try {
     const user = await User.findById(req.user.id)
@@ -49,8 +44,6 @@ router.get('/', requireAuth, async (req, res) => {
   }
 });
 
-// ── GET /api/wishlist/alerts/all ──────────
-// Must be before /:listingId to avoid "alerts" being treated as an ID
 router.get('/alerts/all', requireAuth, async (req, res) => {
   try {
     const alerts = await Alert.find({ user: req.user.id }).sort({ createdAt: -1 }).lean();
@@ -60,7 +53,6 @@ router.get('/alerts/all', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/wishlist/alerts ──────────────
 router.post('/alerts', requireAuth, async (req, res) => {
   try {
     const { keyword } = req.body;
@@ -72,7 +64,6 @@ router.post('/alerts', requireAuth, async (req, res) => {
   }
 });
 
-// ── DELETE /api/wishlist/alerts/:id ───────
 router.delete('/alerts/:id', requireAuth, async (req, res) => {
   try {
     await Alert.findOneAndDelete({ _id: req.params.id, user: req.user.id });
@@ -82,7 +73,6 @@ router.delete('/alerts/:id', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/wishlist/:listingId ──────────
 router.post('/:listingId', requireAuth, async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.listingId);
@@ -97,7 +87,6 @@ router.post('/:listingId', requireAuth, async (req, res) => {
   }
 });
 
-// ── DELETE /api/wishlist/:listingId ───────
 router.delete('/:listingId', requireAuth, async (req, res) => {
   try {
     await User.findByIdAndUpdate(req.user.id, {
@@ -110,3 +99,4 @@ router.delete('/:listingId', requireAuth, async (req, res) => {
 });
 
 module.exports = router;
+

@@ -1,7 +1,3 @@
-// ===========================================
-// DealKart Backend Server
-// MongoDB + Mongoose Edition
-// ===========================================
 require('dotenv').config();
 const dns       = require('dns');
 try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
@@ -15,7 +11,7 @@ const app  = express();
 const PORT = process.env.PORT || 4000;
 
 async function start() {
-  // ── 1. Connect to MongoDB ──────────────────
+
   const mongoUri = process.env.MONGO_URI;
   if (!mongoUri) {
     console.error('\n❌ MONGO_URI is not set in your .env file!');
@@ -29,7 +25,6 @@ async function start() {
   });
   console.log('✅ MongoDB connected:', mongoose.connection.host);
 
-  // ── 2. Load routes ─────────────────────────
   const authRoutes          = require('./routes/auth');
   const listingsRoutes      = require('./routes/listings');
   const wishlistRoutes      = require('./routes/wishlist');
@@ -40,20 +35,15 @@ async function start() {
   const dashboardRoutes     = require('./routes/dashboard');
   const adminRoutes         = require('./routes/admin');
 
-  // ── 3. Global Middleware ───────────────────
   app.use(cors());
 
-  // Stripe webhook needs raw body — mount BEFORE express.json()
   app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
   app.use(express.json());
 
-  // Serve uploaded images
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-  // Serve the frontend static files
   app.use(express.static(path.join(__dirname, 'public')));
 
-  // ── 4. API Routes ──────────────────────────
   app.use('/api/auth',          authRoutes);
   app.use('/api/listings',      listingsRoutes);
   app.use('/api/wishlist',      wishlistRoutes);
@@ -64,7 +54,6 @@ async function start() {
   app.use('/api/dashboard',     dashboardRoutes);
   app.use('/api/admin',         adminRoutes);
 
-  // Health check
   app.get('/api/health', (req, res) =>
     res.json({
       status: 'ok',
@@ -73,18 +62,15 @@ async function start() {
     })
   );
 
-  // SPA fallback — serve index.html for any non-API GET route
   app.get(/^\/(?!api|uploads).*/, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
   });
 
-  // Global error handler
   app.use((err, req, res, next) => {
     console.error(err);
     res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
   });
 
-  // ── 5. Start listening ─────────────────────
   app.listen(PORT, () => {
     console.log(`\n🚀 DealKart running at http://localhost:${PORT}`);
     console.log(`🗄️  MongoDB:  ${mongoUri.replace(/:([^:@]{1,})@/, ':****@')}`);
@@ -96,3 +82,4 @@ start().catch(err => {
   console.error('❌ Failed to start server:', err.message);
   process.exit(1);
 });
+

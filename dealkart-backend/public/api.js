@@ -1,9 +1,3 @@
-/* ===========================================
-   DealKart API Client
-   Wraps fetch() calls to the backend, attaches
-   the JWT auth token, and handles errors.
-   =========================================== */
-
 const API_BASE = '/api';
 
 function getToken() {
@@ -34,9 +28,6 @@ function logout() {
   setCurrentUser(null);
 }
 
-/**
- * Core request helper.
- */
 async function apiRequest(path, options = {}) {
   const { method = 'GET', body, isForm = false } = options;
 
@@ -65,7 +56,7 @@ async function apiRequest(path, options = {}) {
 }
 
 const api = {
-  // ---- Auth ----
+
   signup:          (payload)              => apiRequest('/auth/signup',         { method: 'POST', body: payload }),
   login:           (payload)              => apiRequest('/auth/login',          { method: 'POST', body: payload }),
   sendOtp:         (identifier, purpose)  => apiRequest('/auth/send-otp',       { method: 'POST', body: { identifier, purpose } }),
@@ -75,7 +66,6 @@ const api = {
   me:              ()                     => apiRequest('/auth/me'),
   updateMe:        (payload)              => apiRequest('/auth/me',             { method: 'PUT',  body: payload }),
 
-  // ---- Listings ----
   getListings:     (params = {}) => {
     const qs = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null)
@@ -89,7 +79,6 @@ const api = {
   deleteListing:   (id)     => apiRequest(`/listings/${id}`, { method: 'DELETE' }),
   myListings:      ()       => apiRequest('/listings/mine/all'),
 
-  // ---- Wishlist ----
   getWishlist:     ()    => apiRequest('/wishlist'),
   addWishlist:     (id)  => apiRequest(`/wishlist/${id}`,        { method: 'POST' }),
   removeWishlist:  (id)  => apiRequest(`/wishlist/${id}`,        { method: 'DELETE' }),
@@ -97,7 +86,6 @@ const api = {
   addAlert:        (kw)  => apiRequest('/wishlist/alerts',        { method: 'POST',   body: { keyword: kw } }),
   removeAlert:     (id)  => apiRequest(`/wishlist/alerts/${id}`, { method: 'DELETE' }),
 
-  // ---- Conversations / Messaging ----
   getConversations:  ()                        => apiRequest('/conversations'),
   startConversation: (listingId, message)      => apiRequest('/conversations', { method: 'POST', body: { listingId, message } }),
   getMessages:       (convId)                  => apiRequest(`/conversations/${convId}/messages`),
@@ -105,24 +93,19 @@ const api = {
   sendOffer:         (convId, amount)          => apiRequest(`/conversations/${convId}/offers`,   { method: 'POST', body: { amount } }),
   respondOffer:      (msgId, action, counter)  => apiRequest(`/conversations/messages/${msgId}/offer`, { method: 'PUT', body: { action, counterAmount: counter } }),
 
-  // ---- Payments ----
   checkout:          (listingId) => apiRequest('/payments/checkout', { method: 'POST', body: { listingId } }),
   demoCheckout:      (listingId) => apiRequest('/payments/demo-checkout', { method: 'POST', body: { listingId } }),
   getTransactions:   ()          => apiRequest('/payments/transactions'),
   confirmReceipt:    (txId)      => apiRequest(`/payments/transactions/${txId}/confirm-receipt`, { method: 'POST' }),
 
-  // ---- Reviews ----
   leaveReview:       (payload)   => apiRequest('/reviews',              { method: 'POST', body: payload }),
   getUserReviews:    (userId)    => apiRequest(`/reviews/user/${userId}`),
 
-  // ---- Disputes ----
   fileDispute:       (payload)   => apiRequest('/disputes',             { method: 'POST', body: payload }),
   myDisputes:        ()          => apiRequest('/disputes/mine'),
 
-  // ---- Seller Dashboard ----
   getDashboardStats: (period)    => apiRequest(`/dashboard/stats?period=${period}`),
 
-  // ---- Admin (Teacher Demo) ----
   adminStats:        ()          => apiRequest('/admin/stats'),
   adminUsers:        (page = 1)  => apiRequest(`/admin/users?page=${page}`),
   adminListings:     (page = 1)  => apiRequest(`/admin/listings?page=${page}`),
@@ -132,3 +115,4 @@ const api = {
 
 window.dealkartApi  = api;
 window.dealkartAuth = { getToken, setToken, isLoggedIn, getCurrentUser, setCurrentUser, logout };
+

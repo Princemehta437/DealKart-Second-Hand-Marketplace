@@ -1,8 +1,3 @@
-// ===========================================
-// Listings Routes — MongoDB / Mongoose Edition
-// GET /, GET /:id, POST /, PUT /:id,
-// DELETE /:id, GET /mine/all, GET /search
-// ===========================================
 const express = require('express');
 const Listing = require('../models/Listing');
 const User    = require('../models/User');
@@ -11,13 +6,11 @@ const upload  = require('../middleware/upload');
 
 const router = express.Router();
 
-// CO2 savings per category (kg)
 const CO2_MAP = {
   Electronics: 45, Fashion: 8, 'Home & Garden': 35, Sports: 20,
   Books: 5, Music: 25, Toys: 15, Vehicles: 200
 };
 
-// Helper: shape a listing doc into the API response format
 function formatListing(listing) {
   const s = listing.seller;
   return {
@@ -55,10 +48,6 @@ function formatListing(listing) {
   };
 }
 
-// ===========================================
-// GET /api/listings/search?q=... (live suggestions)
-// Returns up to 8 quick results for autocomplete
-// ===========================================
 router.get('/search', async (req, res) => {
   try {
     const { q } = req.query;
@@ -90,10 +79,6 @@ router.get('/search', async (req, res) => {
   }
 });
 
-// ===========================================
-// GET /api/listings/mine/all — current user's listings
-// MUST be before /:id to avoid "mine" being treated as an ID
-// ===========================================
 router.get('/mine/all', requireAuth, async (req, res) => {
   try {
     const listings = await Listing.find({ seller: req.user.id })
@@ -106,11 +91,6 @@ router.get('/mine/all', requireAuth, async (req, res) => {
   }
 });
 
-// ===========================================
-// GET /api/listings
-// Query: category, minPrice, maxPrice, condition (comma list),
-//        location, verified, localPickup, q, sort, page, limit
-// ===========================================
 router.get('/', async (req, res) => {
   try {
     const {
@@ -139,7 +119,6 @@ router.get('/', async (req, res) => {
       ];
     }
 
-    // Sort
     let sortObj = { createdAt: -1 };
     if (sort === 'price-asc')  sortObj = { price: 1 };
     if (sort === 'price-desc') sortObj = { price: -1 };
@@ -149,9 +128,8 @@ router.get('/', async (req, res) => {
     const pageNum  = Math.max(Number(page)  || 1,  1);
     const skip     = (pageNum - 1) * limitNum;
 
-    // If verified-only, need to filter by seller's verified field via aggregation
     if (verified === '1') {
-      // Get verified seller IDs first
+
       const verifiedSellers = await User.find({ verified: true }).select('_id').lean();
       filter.seller = { $in: verifiedSellers.map(u => u._id) };
     }
@@ -177,9 +155,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ===========================================
-// GET /api/listings/:id — single listing
-// ===========================================
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id)
@@ -188,7 +163,6 @@ router.get('/:id', optionalAuth, async (req, res) => {
 
     if (!listing) return res.status(404).json({ error: 'Listing not found.' });
 
-    // Increment views (not for seller)
     const isOwner = req.user && req.user.id === listing.seller._id.toString();
     if (!isOwner) {
       await Listing.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
@@ -202,10 +176,6 @@ router.get('/:id', optionalAuth, async (req, res) => {
   }
 });
 
-// ===========================================
-// POST /api/listings — create listing
-// multipart/form-data with up to 10 "images" files
-// ===========================================
 router.post('/', requireAuth, upload.array('images', 10), async (req, res) => {
   try {
     const {
@@ -244,9 +214,6 @@ router.post('/', requireAuth, upload.array('images', 10), async (req, res) => {
   }
 });
 
-// ===========================================
-// PUT /api/listings/:id — update (owner only)
-// ===========================================
 router.put('/:id', requireAuth, async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
@@ -272,9 +239,6 @@ router.put('/:id', requireAuth, async (req, res) => {
   }
 });
 
-// ===========================================
-// DELETE /api/listings/:id (owner only)
-// ===========================================
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id);
@@ -291,3 +255,4 @@ router.delete('/:id', requireAuth, async (req, res) => {
 });
 
 module.exports = router;
+

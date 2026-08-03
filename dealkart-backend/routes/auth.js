@@ -1,9 +1,3 @@
-// ===========================================
-// Auth Routes — MongoDB / Mongoose Edition
-// POST /signup, POST /login, GET /me, PUT /me
-// POST /send-otp, POST /verify-otp
-// POST /forgot-password, POST /reset-password
-// ===========================================
 const express = require('express');
 const bcrypt  = require('bcryptjs');
 const crypto  = require('crypto');
@@ -13,17 +7,15 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ── Helpers ────────────────────────────────
 function generateOTP() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 function sendOTP(identifier, code, purpose) {
-  // In production: send via email (Nodemailer/SendGrid) or SMS (Twilio)
+
   console.log(`\n[DealKart OTP] → ${identifier} | purpose: ${purpose} | code: ${code}\n`);
 }
 
-// ── POST /api/auth/signup ──────────────────
 router.post('/signup', async (req, res) => {
   try {
     const { name, email, phone, password, city, role } = req.body;
@@ -61,7 +53,6 @@ router.post('/signup', async (req, res) => {
   }
 });
 
-// ── POST /api/auth/login ───────────────────
 router.post('/login', async (req, res) => {
   try {
     const { email, phone, password } = req.body;
@@ -84,7 +75,6 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// ── POST /api/auth/send-otp ────────────────
 router.post('/send-otp', async (req, res) => {
   try {
     const { identifier, purpose } = req.body;
@@ -93,10 +83,9 @@ router.post('/send-otp', async (req, res) => {
     const code    = generateOTP();
     const expires = new Date(Date.now() + 10 * 60 * 1000);
 
-    // Store OTP in the user document if they exist, else in a temp user
     let user = await User.findOne({ $or: [{ email: identifier.toLowerCase() }, { phone: identifier }] });
     if (!user) {
-      // For signup flow, store against a temp placeholder
+
       user = await User.findOneAndUpdate(
         { email: identifier.toLowerCase() },
         { $setOnInsert: { name: 'Pending', email: identifier.toLowerCase(), passwordHash: 'pending', role: 'buyer' } },
@@ -115,7 +104,6 @@ router.post('/send-otp', async (req, res) => {
   }
 });
 
-// ── POST /api/auth/verify-otp ─────────────
 router.post('/verify-otp', async (req, res) => {
   try {
     const { identifier, code, purpose, name } = req.body;
@@ -136,7 +124,6 @@ router.post('/verify-otp', async (req, res) => {
 
     if (!user) return res.status(400).json({ error: 'Invalid or expired OTP.' });
 
-    // Mark OTP used
     await User.updateOne(
       { _id: user._id, 'otpCodes.code': code, 'otpCodes.identifier': identifier },
       { $set: { 'otpCodes.$.used': true } }
@@ -149,7 +136,6 @@ router.post('/verify-otp', async (req, res) => {
   }
 });
 
-// ── POST /api/auth/forgot-password ────────
 router.post('/forgot-password', async (req, res) => {
   try {
     const { identifier } = req.body;
@@ -175,7 +161,6 @@ router.post('/forgot-password', async (req, res) => {
   }
 });
 
-// ── POST /api/auth/reset-password ─────────
 router.post('/reset-password', async (req, res) => {
   try {
     const { identifier, code, newPassword } = req.body;
@@ -213,7 +198,6 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-// ── GET /api/auth/me ───────────────────────
 router.get('/me', requireAuth, async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select('-passwordHash -otpCodes');
@@ -224,7 +208,6 @@ router.get('/me', requireAuth, async (req, res) => {
   }
 });
 
-// ── PUT /api/auth/me ───────────────────────
 router.put('/me', requireAuth, async (req, res) => {
   try {
     const { name, city, bio, role } = req.body;

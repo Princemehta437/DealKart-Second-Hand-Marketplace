@@ -1,7 +1,3 @@
-// ===========================================
-// Database - uses sql.js (pure JS SQLite)
-// Works on Node v24, no build tools needed.
-// ===========================================
 const path = require('path');
 const fs   = require('fs');
 require('dotenv').config();
@@ -14,16 +10,9 @@ const initSqlJs = require('sql.js');
 
 let _db = null;
 
-// Initialise synchronously by calling the promise and blocking.
-// We use a trick: run the async init ONCE at startup using
-// a synchronous-looking wrapper via a shared variable.
 function loadDB() {
   if (_db) return _db;
 
-  // sql.js v1.x: initSqlJs() returns a Promise<SqlJsStatic>
-  // We need to resolve it synchronously at startup.
-  // The cleanest way on Node is to use a child_process trick,
-  // but the simplest is: call it and cache via a "ready" flag.
   throw new Error('DB not ready yet — call initDB() first and await it.');
 }
 
@@ -41,10 +30,8 @@ async function initDB() {
     ? new SQL.Database(filebuffer)
     : new SQL.Database();
 
-  // Enable foreign keys
   _db.run('PRAGMA foreign_keys = ON;');
 
-  // Run schema (CREATE TABLE IF NOT EXISTS — safe to run every time)
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   _db.run(schema);
 
@@ -59,22 +46,15 @@ function flush() {
   fs.writeFileSync(DB_PATH, Buffer.from(data));
 }
 
-// ── Helper: bind params ──────────────────────
-// sql.js uses positional ? params bound as an array.
-// better-sqlite3 spread args, so we normalise here.
 function bindParams(args) {
-  // flatten one level so callers can do .get(a, b) or .get([a,b])
+
   return args.flat();
 }
 
-// ── Adapter: mimics better-sqlite3 sync API ──
-// db.prepare('SELECT ...').get(a, b)
-// db.prepare('INSERT ...').run(a, b)
-// db.prepare('SELECT ...').all(a, b)
 const adapter = {
   prepare(sql) {
     return {
-      // Return first row as plain object, or undefined
+
       get(...args) {
         if (!_db) throw new Error('DB not initialised');
         const stmt = _db.prepare(sql);
@@ -84,7 +64,7 @@ const adapter = {
         stmt.free();
         return rows[0];
       },
-      // Return all rows as array of plain objects
+
       all(...args) {
         if (!_db) throw new Error('DB not initialised');
         const stmt = _db.prepare(sql);
@@ -94,7 +74,7 @@ const adapter = {
         stmt.free();
         return rows;
       },
-      // Execute write statement, return { lastInsertRowid, changes }
+
       run(...args) {
         if (!_db) throw new Error('DB not initialised');
         _db.run(sql, bindParams(args));
@@ -108,15 +88,14 @@ const adapter = {
     };
   },
 
-  // Execute raw SQL (schema, pragmas, etc.)
   exec(sql) {
     if (!_db) throw new Error('DB not initialised');
     _db.run(sql);
     flush();
   },
 
-  // No-op — sql.js doesn't need pragma() calls the same way
   pragma() {}
 };
 
 module.exports = { adapter, initDB, flush };
+

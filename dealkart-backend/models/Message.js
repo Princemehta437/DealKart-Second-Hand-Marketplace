@@ -1,6 +1,3 @@
-// ===========================================
-// Message Model — MongoDB / Mongoose
-// ===========================================
 const mongoose = require('mongoose');
 
 const messageSchema = new mongoose.Schema({
@@ -16,3 +13,4 @@ const messageSchema = new mongoose.Schema({
 messageSchema.index({ conversation: 1 });
 
 module.exports = mongoose.model('Message', messageSchema);
+

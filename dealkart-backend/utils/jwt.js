@@ -1,6 +1,3 @@
-// ===========================================
-// JWT helper utilities
-// ===========================================
 const jwt = require('jsonwebtoken');
 
 const SECRET = process.env.JWT_SECRET || 'dev_secret_change_me';
@@ -15,3 +12,4 @@ function verifyToken(token) {
 }
 
 module.exports = { signToken, verifyToken };
+

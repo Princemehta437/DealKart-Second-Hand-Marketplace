@@ -1,7 +1,3 @@
-// ===========================================
-// Seed Script — MongoDB / Mongoose Edition
-// Run with: npm run seed
-// ===========================================
 require('dotenv').config();
 const dns      = require('dns');
 try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
@@ -33,7 +29,6 @@ async function seed() {
 
   const passwordHash = await bcrypt.hash('password123', 10);
 
-  // ── Users ────────────────────────────────
   const usersData = [
     { name: 'Rahul Kapoor',  email: 'rahul@example.com',  phone: '9810000001', city: 'Mumbai, MH',    verified: true,  role: 'both',  avatarColor: '4f46e5' },
     { name: 'Priya Mehta',   email: 'priya@example.com',  phone: '9810000002', city: 'Delhi, DL',     verified: true,  role: 'both',  avatarColor: 'e74c3c' },
@@ -54,7 +49,6 @@ async function seed() {
     userMap[u.name] = user._id;
   }
 
-  // ── Real Product Listings ──────────────────
   const listingsData = [
     {
       sellerName: 'Rahul Kapoor',
@@ -210,7 +204,6 @@ async function seed() {
     listingIds.push({ id: listing._id, sellerId: userMap[l.sellerName] });
   }
 
-  // ── Sample Conversations ──────────────────
   if (listingIds.length >= 3) {
     const conv1 = await Conversation.create({
       listing: listingIds[0].id,
@@ -239,3 +232,4 @@ seed().catch(err => {
   console.error('\n❌ Seed failed:', err);
   process.exit(1);
 });
+

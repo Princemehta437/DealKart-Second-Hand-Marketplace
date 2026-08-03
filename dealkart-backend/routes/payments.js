@@ -1,7 +1,3 @@
-// ===========================================
-// Payments & Transactions — MongoDB Edition
-// Stripe Checkout + escrow flow
-// ===========================================
 const express     = require('express');
 const Stripe      = require('stripe');
 const Listing     = require('../models/Listing');
@@ -22,7 +18,6 @@ function calcFees(amount) {
   return { platformFee, processingFee, sellerPayout };
 }
 
-// ── POST /api/payments/checkout ───────────
 router.post('/checkout', requireAuth, async (req, res) => {
   if (!stripe) {
     return res.status(500).json({ error: 'Stripe is not configured. Add STRIPE_SECRET_KEY to .env.' });
@@ -86,8 +81,6 @@ router.post('/checkout', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/payments/demo-checkout ────────
-// Instant Escrow Purchase for Teacher Demo (No Stripe key required)
 router.post('/demo-checkout', requireAuth, async (req, res) => {
   try {
     const { listingId } = req.body;
@@ -110,7 +103,6 @@ router.post('/demo-checkout', requireAuth, async (req, res) => {
       status:               'escrow'
     });
 
-    // Mark listing as sold
     await Listing.findByIdAndUpdate(listing._id, { status: 'sold' });
 
     res.json({ message: 'Purchase successful! Payment held in escrow.', transactionId: tx._id, status: 'escrow' });
@@ -119,7 +111,6 @@ router.post('/demo-checkout', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/payments/webhook ─────────────
 router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   if (!stripe) return res.status(500).send('Stripe not configured');
 
@@ -155,7 +146,6 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
   res.json({ received: true });
 });
 
-// ── GET /api/payments/transactions ─────────
 router.get('/transactions', requireAuth, async (req, res) => {
   try {
     const txs = await Transaction.find({
@@ -189,7 +179,6 @@ router.get('/transactions', requireAuth, async (req, res) => {
   }
 });
 
-// ── POST /api/payments/transactions/:id/confirm-receipt ──
 router.post('/transactions/:id/confirm-receipt', requireAuth, async (req, res) => {
   try {
     const tx = await Transaction.findById(req.params.id);
@@ -206,3 +195,4 @@ router.post('/transactions/:id/confirm-receipt', requireAuth, async (req, res) =
 });
 
 module.exports = router;
+

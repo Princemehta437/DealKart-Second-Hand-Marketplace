@@ -732,7 +732,6 @@
 </head>
 <body>
 
-<!-- ── NAVBAR ─────────────────────────────────────────────────────── -->
 <nav class="navbar">
   <div class="nav-logo" onclick="goto('home')"><span>DealKart</span></div>
 
@@ -747,31 +746,29 @@
   </div>
 
   <div class="nav-right">
-    <!-- Theme Toggle -->
+
     <button class="theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle light/dark mode" aria-label="Toggle theme">
       <span class="theme-toggle-knob"></span>
     </button>
-    <!-- Nav icon group: Wishlist + Messages -->
+
     <div class="nav-icon-group">
-      <!-- Wishlist -->
+
       <div class="nav-icon-btn" onclick="goto('wishlist')" title="Wishlist">
         ♡
         <span class="nib-dot" id="wl-dot"></span>
       </div>
-      <!-- Messages -->
+
       <div class="nav-icon-btn" id="nav-msg-btn" onclick="if(me){goto('messages')}else{window.location='/auth.html'}" title="Messages">
         💬
         <span class="nib-msg-dot" id="nav-msg-dot"></span>
       </div>
     </div>
 
-    <!-- Logged out -->
     <div id="auth-btns" style="display:flex;gap:8px">
       <a href="/auth.html" class="btn-login">Login</a>
       <a href="/auth.html?mode=signup" class="btn-signup">Sign Up</a>
     </div>
 
-    <!-- Logged in -->
     <div id="user-sec" style="display:none;align-items:center;gap:10px">
       <button class="btn-sell" onclick="goto('sell')">+ Sell</button>
       <div class="u-menu">
@@ -792,7 +789,6 @@
   </div>
 </nav>
 
-<!-- ── CATEGORY BAR ────────────────────────────────────────────────── -->
 <div class="cat-bar">
   <div class="cat-list">
     <div class="cat-pill on" onclick="pickCat(this,'')">
@@ -842,12 +838,8 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     HOME PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page on" id="page-home">
 
-  <!-- Hero -->
   <div class="hero">
     <div class="wrap hero-inner">
       <div class="hero-left">
@@ -869,7 +861,6 @@
         </div>
       </div>
 
-      <!-- Clean Static Feature Showcase -->
       <div class="hero-right">
         <div class="hero-glass-box">
           <div style="font-size:14px;font-weight:700;margin-bottom:4px;color:var(--text)">✦ Why Choose DealKart?</div>
@@ -911,7 +902,6 @@
     </div>
   </div>
 
-  <!-- Listings section -->
   <div class="section wrap">
     <div class="sec-head">
       <div class="sec-title" id="home-title">✦ Fresh Listings</div>
@@ -922,9 +912,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     BROWSE PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-browse">
   <div class="wrap browse-section">
     <div class="browse-bar">
@@ -947,9 +934,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     ITEM DETAIL PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-item">
   <div class="wrap detail-section">
     <button onclick="history.back()" style="font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:5px;">← Back</button>
@@ -981,9 +965,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     SELL PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-sell">
   <div class="wrap sell-section">
     <div class="sell-head">
@@ -999,7 +980,7 @@
     </div>
     <div class="sell-layout">
       <div class="sell-card">
-        <!-- Step 1: Photos -->
+
         <div class="fstep on" id="fs1">
           <h3>📸 Upload Photos</h3>
           <div class="photo-drop" onclick="document.getElementById('ph-in').click()"
@@ -1014,7 +995,7 @@
             <button class="btn-next" onclick="sellStep(2)">Next: Add Details →</button>
           </div>
         </div>
-        <!-- Step 2: Details -->
+
         <div class="fstep" id="fs2">
           <h3>📝 Item Details</h3>
           <div class="err-b" id="sell-e2"></div>
@@ -1040,7 +1021,7 @@
             <button class="btn-next" onclick="sellStep(3)">Next: Set Price →</button>
           </div>
         </div>
-        <!-- Step 3: Price -->
+
         <div class="fstep" id="fs3">
           <h3>💰 Price &amp; Publish</h3>
           <div class="err-b" id="sell-e3"></div>
@@ -1055,7 +1036,7 @@
           </div>
         </div>
       </div>
-      <!-- Tips sidebar -->
+
       <div id="sell-tips">
         <div class="tip-box2"><h4>📸 Photo Tips</h4><ul>
           <li>Natural daylight only</li><li>Show all angles</li>
@@ -1069,9 +1050,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     MESSAGES PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-messages">
   <div class="wrap">
     <div class="msgs-wrap">
@@ -1098,9 +1076,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     PROFILE PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-profile">
   <div class="wrap">
     <div class="prof-wrap">
@@ -1138,9 +1113,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     MESSAGES PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-messages">
   <div class="wrap msgs-page">
     <div class="msgs-page-hd">
@@ -1149,7 +1121,6 @@
     </div>
     <div class="msgs-wrap">
 
-      <!-- ── LEFT: Conversation List ── -->
       <div class="conv-panel">
         <div class="conv-hd">
           <div class="conv-hd-title">Conversations</div>
@@ -1164,18 +1135,16 @@
         </div>
       </div>
 
-      <!-- ── RIGHT: Chat Window ── -->
       <div class="chat-panel">
-        <!-- Placeholder when no chat selected -->
+
         <div class="no-conv" id="chat-placeholder">
           <div class="no-conv-ic">✉️</div>
           <h3>Select a conversation</h3>
           <p>Choose a chat from the left to start messaging.</p>
         </div>
 
-        <!-- Active chat view -->
         <div id="chat-active" style="display:none;flex-direction:column;height:100%;overflow:hidden">
-          <!-- Chat header -->
+
           <div class="chat-hdr" id="chat-hdr">
             <div class="ch-av" id="chat-av">?</div>
             <div class="ch-info">
@@ -1185,12 +1154,10 @@
             <button class="ch-view-btn" id="chat-view-btn" onclick="viewListingFromChat()">View Item →</button>
           </div>
 
-          <!-- Messages area -->
           <div class="chat-msgs" id="chat-msgs"></div>
 
-          <!-- Input area -->
           <div class="chat-inp-row">
-            <!-- Offer bar (hidden by default) -->
+
             <div class="offer-bar" id="offer-bar">
               <label>💰 Make an Offer</label>
               <div class="offer-bar-row">
@@ -1198,7 +1165,7 @@
                 <button class="offer-send-btn" onclick="chatSendOffer()">Send Offer</button>
               </div>
             </div>
-            <!-- Text input row -->
+
             <div class="chat-inp-main">
               <button class="offer-toggle-btn" id="offer-toggle" onclick="toggleOfferBar()">💰 Offer</button>
               <input class="chat-inp" id="chat-inp" type="text" placeholder="Type a message…"
@@ -1213,9 +1180,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     WISHLIST PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-wishlist">
   <div class="wrap section">
     <div class="sec-head">
@@ -1225,9 +1189,6 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     ADMIN PAGE
-════════════════════════════════════════════════════════════════════ -->
 <div class="page" id="page-admin">
   <div class="admin-section">
     <div class="wrap">
@@ -1253,10 +1214,8 @@
   </div>
 </div>
 
-<!-- Toast -->
 <div class="toast def" id="toast"></div>
 
-<!-- Footer -->
 <footer class="footer">
   <div class="wrap foot-row">
     <div class="foot-logo"><span>DealKart</span></div>
@@ -1270,19 +1229,12 @@
   </div>
 </footer>
 
-<script>
-/* ═══════════════════════════════════════════════════════════════════
-   DEALKART — SPA JavaScript
-   Dark 3D Glass UI · All API calls · Full page routing
-════════════════════════════════════════════════════════════════════ */
-
-const API = '/api';
+<script>const API = '/api';
 let me = null, wl = [], sellPhotos = [], activeCat = '', activeConvId = null;
 const $ = id => document.getElementById(id);
 function attachTilt() {}
 function addTilts() {}
 
-// ── UTILITIES ─────────────────────────────────────────────────────────
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2101,22 +2053,19 @@ async function saveProfile(){
   catch(e){showErr('set-err',e.message);}
 }
 
-// ── ADMIN ─────────────────────────────────────────────────────────────
 async function loadAdmin(){
   try{const d=await req('/admin/stats');const c=d.collections||{};$('st-u').textContent=c.users??'—';$('st-l').textContent=c.listings??'—';$('st-m').textContent=c.messages??'—';$('st-t').textContent=c.transactions??'—';}catch(e){toast('Stats error: '+e.message,'err');}
   try{const {users}=await req('/admin/users');$('tb-u').innerHTML=users.map((u,i)=>`<tr><td>${i+1}</td><td><strong>${esc(u.name)}</strong></td><td>${esc(u.email)}</td><td>${esc(u.city||'—')}</td><td>${esc(u.role||'buyer')}</td><td>${new Date(u.createdAt).toLocaleDateString('en-IN')}</td></tr>`).join('');}catch(e){}
   try{const {listings}=await req('/admin/listings');$('tb-l').innerHTML=listings.map((l,i)=>`<tr><td>${i+1}</td><td><strong>${esc(l.title)}</strong></td><td>${esc(l.category)}</td><td>${rupee(l.price)}</td><td><span class="tg ${l.status||'active'}">${l.status||'active'}</span></td><td>${esc(l.sellerName||'—')}</td><td>${new Date(l.createdAt).toLocaleDateString('en-IN')}</td></tr>`).join('');}catch(e){}
 }
 
-// ── EMPTY HELPER ──────────────────────────────────────────────────────
 function emptyH(ic,t,s){return `<div class="empty"><div class="ei">${ic}</div><h3>${t}</h3><p>${s}</p></div>`;}
 
-// ── INIT ──────────────────────────────────────────────────────────────
 checkAuth();
 loadHome();
+
 </script>
 
-<!-- BUY NOW MODAL -->
 <div class="dk-modal-overlay" id="buy-modal">
   <div class="dk-modal">
     <h3>🛒 Order Summary</h3>
@@ -2135,7 +2084,6 @@ loadHome();
   </div>
 </div>
 
-<!-- MAKE OFFER MODAL -->
 <div class="dk-modal-overlay" id="offer-modal">
   <div class="dk-modal">
     <h3>💰 Make an Offer</h3>
@@ -2152,3 +2100,4 @@ loadHome();
 
 </body>
 </html>
+

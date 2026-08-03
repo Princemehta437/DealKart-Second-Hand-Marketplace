@@ -1,7 +1,3 @@
-// ===========================================
-// Alert Model — MongoDB / Mongoose
-// Keyword-based price/listing alert for users
-// ===========================================
 const mongoose = require('mongoose');
 
 const alertSchema = new mongoose.Schema({
@@ -10,3 +6,4 @@ const alertSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 module.exports = mongoose.model('Alert', alertSchema);
+

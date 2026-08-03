@@ -1,6 +1,3 @@
-// ===========================================
-// Authentication middleware — MongoDB edition
-// ===========================================
 const { verifyToken } = require('../utils/jwt');
 const User = require('../models/User');
 
@@ -29,7 +26,7 @@ async function optionalAuth(req, res, next) {
     const payload = verifyToken(token);
     const user = await User.findById(payload.id).select('-passwordHash -otpCodes').lean();
     if (user) req.user = { ...user, id: user._id.toString() };
-  } catch (err) { /* ignore */ }
+  } catch (err) {  }
   next();
 }
 

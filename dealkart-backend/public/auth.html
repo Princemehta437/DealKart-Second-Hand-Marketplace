@@ -191,13 +191,11 @@
 
 <div class="auth-page">
 
-  <!-- ══════════════ LEFT VISUAL ══════════════ -->
   <div class="auth-left">
     <div class="al-content">
       <div class="auth-logo" onclick="window.location='/'"><span>DealKart</span></div>
       <p style="font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.6">India's trusted marketplace for pre-loved goods. Buy and sell directly with verified campus users.</p>
 
-      <!-- Static Clean Summary Card -->
       <div class="static-feature-card">
         <h3>✦ Platform Features</h3>
 
@@ -236,18 +234,15 @@
     </div>
   </div>
 
-  <!-- ══════════════ RIGHT FORM ══════════════ -->
   <div class="auth-right">
     <div class="form-panel">
       <a class="back-link" href="/">← Back to DealKart</a>
 
-      <!-- Tabs -->
       <div class="auth-tabs">
         <div class="auth-tab on" id="tab-login" onclick="switchTab('login')">Login</div>
         <div class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</div>
       </div>
 
-      <!-- ── LOGIN FORM ── -->
       <div class="form-content on" id="fc-login">
         <h1>Welcome back 👋</h1>
         <p>Sign in to continue buying and selling on DealKart.</p>
@@ -266,7 +261,6 @@
         </div>
       </div>
 
-      <!-- ── SIGNUP FORM ── -->
       <div class="form-content" id="fc-signup">
         <h1>Join DealKart 🎉</h1>
         <p>Create your free account and start buying or selling today.</p>
@@ -294,7 +288,6 @@
         </div>
       </div>
 
-      <!-- ── SUCCESS SCREEN ── -->
       <div class="success-screen" id="success-screen">
         <div class="suc-icon">🎉</div>
         <h2 id="suc-title">Welcome to DealKart!</h2>
@@ -306,29 +299,18 @@
   </div>
 </div>
 
-<script>
-/* ═══════════════════════════════════════════════════════════
-   DEALKART AUTH PAGE
-   Login & Signup · Redirects to index.html on success
-════════════════════════════════════════════════════════════ */
-
-const API = '/api';
+<script>const API = '/api';
 const $ = id => document.getElementById(id);
 
-
-
-// ── INIT — auto-detect signup mode from URL ────────────────
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('mode') === 'signup') switchTab('signup');
 
-// If already logged in, redirect
 if (localStorage.getItem('dk_tok')) {
   fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + localStorage.getItem('dk_tok') } })
     .then(r => r.ok ? window.location.href = '/' : null)
     .catch(() => {});
 }
 
-// ── TAB SWITCHING ──────────────────────────────────────────
 function switchTab(tab) {
   $('tab-login').classList.toggle('on', tab==='login');
   $('tab-signup').classList.toggle('on', tab==='signup');
@@ -351,7 +333,6 @@ async function postAPI(path, body) {
   return data;
 }
 
-// ── REDIRECT AFTER AUTH ────────────────────────────────────
 function doRedirect(userName) {
   $('fc-login').classList.remove('on');
   $('fc-signup').classList.remove('on');
@@ -366,7 +347,6 @@ function doRedirect(userName) {
   }, 1000);
 }
 
-// ── LOGIN ──────────────────────────────────────────────────
 async function doLogin() {
   hideErr('l-err');
   const email = $('l-email').value.trim();
@@ -383,7 +363,6 @@ async function doLogin() {
   finally { btn.disabled = false; btn.textContent = 'Login to DealKart →'; }
 }
 
-// ── SIGNUP ─────────────────────────────────────────────────
 async function doSignup() {
   hideErr('s-err');
   const name  = $('s-name').value.trim();
@@ -404,6 +383,8 @@ async function doSignup() {
   } catch(e) { showErr('s-err', e.message); }
   finally { btn.disabled = false; btn.textContent = 'Create My Account →'; }
 }
+
 </script>
 </body>
 </html>
+
