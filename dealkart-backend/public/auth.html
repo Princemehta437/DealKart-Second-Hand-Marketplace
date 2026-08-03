@@ -43,7 +43,8 @@
 
     /* ─── STATIC BACKGROUND ───────────────────────────────── */
     body {
-      background: #f8fafc;
+      background: #0b0f19;
+      color: #f8fafc;
     }
 
     /* ─── AUTH LAYOUT ─────────────────────────────────────── */
@@ -51,6 +52,7 @@
       position: relative; z-index: 2;
       display: grid; grid-template-columns: 1fr 1fr;
       min-height: 100vh;
+      background: #0b0f19;
     }
 
     /* ─── LEFT VISUAL ─────────────────────────────────────── */
@@ -59,12 +61,12 @@
       padding: 60px 50px; position: relative; overflow: hidden;
       background: #0f172a;
       color: #f8fafc;
+      border-right: 1px solid #1e293b;
     }
     .auth-left::before {
       content: '';
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.15) 0%, transparent 60%);
-      border-right: 1px solid #1e293b;
+      background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.18) 0%, transparent 60%);
     }
     .al-content { position: relative; z-index: 1; text-align: center; max-width: 420px; }
 
@@ -91,81 +93,91 @@
     /* ─── RIGHT FORM PANEL ────────────────────────────────── */
     .auth-right {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 40px 50px; overflow-y: auto; background: #ffffff;
+      padding: 40px 50px; overflow-y: auto;
+      background: radial-gradient(circle at 75% 25%, rgba(37, 99, 235, 0.12) 0%, transparent 55%), #0b0f19;
     }
     .form-panel {
-      width: 100%; max-width: 420px;
+      width: 100%; max-width: 440px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
     }
 
+    .back-btn {
+      color: #94a3b8; font-size: 13px; font-weight: 500; transition: color 0.2s;
+    }
+    .back-btn:hover { color: #3b82f6; }
+
     /* Tabs */
-    .auth-tabs { display: flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 14px; padding: 4px; margin-bottom: 28px; }
-    .auth-tab { flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #64748b; transition: all 0.2s; text-align: center; cursor: pointer; }
-    .auth-tab.on { background: #2563eb; color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+    .auth-tabs { display: flex; background: #0b0f19; border: 1px solid #1f2937; border-radius: 12px; padding: 4px; margin-bottom: 26px; }
+    .auth-tab { flex: 1; padding: 9px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #94a3b8; transition: all 0.2s; text-align: center; cursor: pointer; }
+    .auth-tab.on { background: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); }
 
     /* Heading */
-    .form-panel h1 { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 5px; letter-spacing: -0.5px; }
-    .form-panel > p { font-size: 14px; color: #64748b; margin-bottom: 26px; line-height: 1.5; }
+    .form-panel h1 { font-size: 24px; font-weight: 800; color: #ffffff; margin-bottom: 6px; letter-spacing: -0.5px; }
+    .form-panel > p { font-size: 13.5px; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
 
     /* Error box */
-    .err-b { background: #fee2e2; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #991b1b; margin-bottom: 14px; display: none; }
+    .err-b { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #fca5a5; margin-bottom: 14px; display: none; }
     .err-b.show { display: block; }
 
     /* Form fields */
     .fg { margin-bottom: 14px; }
-    .fg label { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .fg label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.6px; }
     .fi {
-      width: 100%; padding: 12px 15px;
-      background: #ffffff; border: 1.5px solid #cbd5e1;
-      border-radius: 12px; font-size: 14px; color: #0f172a; outline: none;
+      width: 100%; padding: 11px 14px;
+      background: #0b0f19; border: 1.5px solid #1f2937;
+      border-radius: 12px; font-size: 14px; color: #ffffff; outline: none;
       transition: all 0.2s;
       -webkit-appearance: none; appearance: none;
     }
-    .fi:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); background: #ffffff; }
-    .fi::placeholder { color: #94a3b8; }
+    .fi:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.25); background: #0b0f19; }
+    .fi::placeholder { color: #64748b; }
     /* Dropdown for select */
     select.fi {
-      background-color: #ffffff;
-      color: #0f172a;
+      background-color: #0b0f19;
+      color: #ffffff;
       cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232563eb' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%233b82f6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 14px center;
       padding-right: 38px;
     }
     select.fi option {
-      background-color: #ffffff;
-      color: #0f172a;
+      background-color: #0f172a;
+      color: #ffffff;
     }
     select.fi option:hover,
     select.fi option:checked {
       background-color: #2563eb;
-      color: #fff;
+      color: #ffffff;
     }
     .f2g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     /* Submit button */
     .auth-btn {
       width: 100%; padding: 13px; border-radius: 50px;
-      background: #2563eb; color: #fff; font-size: 15px; font-weight: 700;
-      box-shadow: 0 2px 8px rgba(37,99,235,0.25); transition: all 0.2s; margin-top: 4px;
+      background: #2563eb; color: #ffffff; font-size: 15px; font-weight: 700;
+      box-shadow: 0 4px 16px rgba(37,99,235,0.3); transition: all 0.2s; margin-top: 4px;
     }
-    .auth-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
-    .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 36px var(--glow-v); }
+    .auth-btn:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
     .auth-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
     /* Form switch text */
-    .form-switch { text-align: center; margin-top: 18px; font-size: 13px; color: var(--muted); }
-    .form-switch a { color: #a78bfa; font-weight: 600; cursor: pointer; }
-    .form-switch a:hover { color: #c4b5fd; }
+    .form-switch { text-align: center; margin-top: 18px; font-size: 13px; color: #94a3b8; }
+    .form-switch a { color: #3b82f6; font-weight: 600; cursor: pointer; }
+    .form-switch a:hover { color: #60a5fa; text-decoration: underline; }
 
     /* Divider */
     .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
-    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
-    .divider span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:#1f2937; }
+    .divider span { font-size: 12px; color: #94a3b8; white-space: nowrap; }
 
     /* Back link */
-    .back-link { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; margin-bottom: 28px; transition: color 0.2s; }
-    .back-link:hover { color: var(--text); }
+    .back-link { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #94a3b8; cursor: pointer; margin-bottom: 24px; transition: color 0.2s; }
+    .back-link:hover { color: #3b82f6; }
 
     /* Success screen */
     .success-screen { text-align: center; padding: 20px 0; display: none; }
